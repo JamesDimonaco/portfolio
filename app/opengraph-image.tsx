@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 export const revalidate = false;
 
 // Image metadata
-export const alt = "James Dimonaco - Full Stack Developer";
+export const alt = "James Dimonaco, contract developer for web and AI products";
 export const size = {
   width: 1200,
   height: 630,
@@ -82,7 +82,7 @@ export default async function Image() {
             marginBottom: "30px",
           }}
         >
-          Full Stack Developer
+          Web and AI products, built and fixed
         </div>
 
         {/* Stats row */}
@@ -98,7 +98,7 @@ export default async function Image() {
           <span style={{ color: "#52525b" }}>•</span>
           <span>Currently in {CURRENT_LOCATION}</span>
           <span style={{ color: "#52525b" }}>•</span>
-          <span style={{ color: "#22c55e" }}>Available for hire</span>
+          <span style={{ color: "#22c55e" }}>Part-time remote contracts</span>
         </div>
       </div>
     ),

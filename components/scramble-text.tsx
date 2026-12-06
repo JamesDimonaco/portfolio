@@ -11,12 +11,8 @@ interface ScrambleTextProps {
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export function ScrambleText({ text, className, delay = 0 }: ScrambleTextProps) {
-  const getScrambled = useCallback(
-    () => text.split("").map(char => (char === " " ? " " : LETTERS[Math.floor(Math.random() * 26)])).join(""),
-    [text]
-  );
-
-  const [displayText, setDisplayText] = useState(getScrambled);
+  // Starts as the real text so the server-rendered HTML is readable; the scramble runs after mount.
+  const [displayText, setDisplayText] = useState(text);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasAnimated = useRef(false);
 

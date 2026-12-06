@@ -15,13 +15,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  // UPDATE THIS to your actual domain when deployed
   metadataBase: new URL("https://james.dimonaco.co.uk"),
-  title: "James Dimonaco | Full Stack Developer",
-  description: "Full stack developer from the UK with 8 years of experience. Specializing in TypeScript, React, Next.js, React Native, and infrastructure. Available for contract work.",
+  title: "James Dimonaco | Contract developer for web and AI products",
+  description: "UK contract developer with 8 years of experience. I build and fix web and AI products for startups and small businesses, and review AI features for security. Part-time and remote.",
+  alternates: { canonical: "/" },
   keywords: [
     "James Dimonaco",
-    "Full Stack Developer",
+    "Contract Developer",
+    "AI Security Review",
     "React Developer",
     "Next.js Developer",
     "TypeScript Developer",
@@ -29,7 +30,6 @@ export const metadata: Metadata = {
     "DevOps",
     "Kubernetes",
     "Freelance Developer",
-    "Contract Developer",
     "UK Developer",
   ],
   authors: [{ name: "James Dimonaco" }],
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_GB",
-    title: "James Dimonaco | Full Stack Developer",
-    description: "Full stack developer with 8 years of experience. Available for contract work. Specializing in TypeScript, React, Next.js, and infrastructure.",
+    title: "James Dimonaco | Contract developer for web and AI products",
+    description: "I build and fix web and AI products for startups and small businesses, and review AI features for security. Part-time remote contracts.",
     siteName: "James Dimonaco",
   },
   twitter: {
     card: "summary_large_image",
-    title: "James Dimonaco | Full Stack Developer",
-    description: "Full stack developer with 8 years of experience. Available for contract work.",
+    title: "James Dimonaco | Contract developer for web and AI products",
+    description: "I build and fix web and AI products for startups and small businesses. Part-time remote contracts.",
     creator: "@jamesdimonaco",
   },
   robots: {
