@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   // UPDATE THIS to your actual domain when deployed
   metadataBase: new URL("https://james.dimonaco.co.uk"),
-  title: "James Dimonaco | Full Stack Developer",
-  description: "Full stack developer from the UK with 8 years of experience. Specializing in TypeScript, React, Next.js, React Native, and infrastructure. Available for contract work.",
+  title: "James Dimonaco | Contract engineer for AI and health-tech",
+  description: "UK contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security. TypeScript, Next.js, React Native and infrastructure.",
   keywords: [
     "James Dimonaco",
     "Full Stack Developer",
@@ -31,20 +31,24 @@ export const metadata: Metadata = {
     "Freelance Developer",
     "Contract Developer",
     "UK Developer",
+    "SOC 2",
+    "Vanta",
+    "HIPAA",
+    "AI Security",
   ],
   authors: [{ name: "James Dimonaco" }],
   creator: "James Dimonaco",
   openGraph: {
     type: "website",
     locale: "en_GB",
-    title: "James Dimonaco | Full Stack Developer",
-    description: "Full stack developer with 8 years of experience. Available for contract work. Specializing in TypeScript, React, Next.js, and infrastructure.",
+    title: "James Dimonaco | Contract engineer for AI and health-tech",
+    description: "Contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security.",
     siteName: "James Dimonaco",
   },
   twitter: {
     card: "summary_large_image",
-    title: "James Dimonaco | Full Stack Developer",
-    description: "Full stack developer with 8 years of experience. Available for contract work.",
+    title: "James Dimonaco | Contract engineer for AI and health-tech",
+    description: "Contract engineer for AI and health-tech products that pass security review.",
     creator: "@jamesdimonaco",
   },
   robots: {

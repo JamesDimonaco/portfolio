@@ -137,13 +137,14 @@ const experience: Experience[] = [
     period: "2024 - Present",
     status: "active",
     contract: true,
-    summary: "London-based women\u2019s healthtech startup serving the US market. Sole engineer and tech lead \u2014 I built and run Dama Assist, an AI clinical decision-support copilot for clinicians treating menopause, hormone therapy and contraception.",
+    summary: "London-based women\u2019s healthtech startup serving the US market. Tech lead and main engineer. I took over Dama Assist, an AI clinical decision-support copilot for clinicians treating menopause, hormone therapy and contraception, in March 2026, and run its security and compliance.",
     highlights: [
-      "Built Dama Assist from scratch to a paid subscription product (launched Feb 2026) \u2014 Gemini on Vertex AI, Convex, Next.js",
+      "Took Dama through its SOC 2 Type 1 on Vanta as Policy Owner for the security programme",
+      "Took over Dama Assist in March 2026 and have run it since: organisations, plan tiers, security hardening, CI and releases \u2014 Gemini on Vertex AI, Convex, Next.js",
       "Answers are grounded in 40+ society guidelines, expert guides and partner clinical libraries, with citations and live PubMed search",
       "Built the clinical tools around the chat: MHT bioequivalence and serum-absorption checker, category-based MHT switcher, Rx Checker",
       "Run an LLM-as-judge eval harness with a pass/fail safety gate on every model, prompt or library change",
-      "Own security and the Vanta compliance programme as Policy Owner, plus releases, billing and clinician verification",
+      "HIPAA-aware design: PHI guardrails, tenant isolation checks, vendor security audit and a tested restore runbook",
     ],
     link: "https://github.com/damahealth",
     deepDive: {
@@ -170,7 +171,8 @@ const experience: Experience[] = [
         {
           title: "Compliance & security",
           items: [
-            "Policy Owner for the security programme on Vanta: data management, risk management, incident response, BC/DR and secure development policies",
+            "SOC 2 Type 1 completed on Vanta, with me as Policy Owner for the security programme",
+            "Wrote and own the data management, risk management, incident response, BC/DR and secure development policies",
             "Vendor security audit across 13 vendors, and a company risk register with AI-specific risks like clinical hallucination and prompt injection",
             "Quarterly data-restore runbook: first Convex restore test passed with 100% row-count fidelity, in ~30 minutes against a 4-hour RTO",
             "GDPR/CCPA planning for a UK company processing data in the US: cookie consent, privacy policy and Terms of Service",
@@ -306,20 +308,20 @@ const featuredTechs = ["TypeScript", "React", "Next.js", "Node.js", "Kubernetes"
 
 const services = [
   {
+    title: "SOC 2 & HIPAA Readiness",
+    description: "Get audit-ready on Vanta: policies, controls, vendor reviews and evidence",
+  },
+  {
+    title: "AI Security Review",
+    description: "Check your AI features for prompt injection, data leaks and weak access checks",
+  },
+  {
     title: "Idea to Shipped Product",
     description: "Take your concept from zero to production — web, mobile, or both",
   },
   {
-    title: "AI-Augmented Development",
-    description: "Ship faster with AI agent workflows — one person, team-level output",
-  },
-  {
     title: "Infrastructure & DevOps",
     description: "Cloud architecture, Kubernetes, CI/CD pipelines, and cost optimisation",
-  },
-  {
-    title: "SEO & Growth",
-    description: "Technical SEO, Google Search Console, Core Web Vitals, and performance",
   },
   {
     title: "Technical Leadership",
@@ -892,6 +894,7 @@ export default function Page() {
                 <RotatingTypewriter
                   texts={[
                     "Product Engineer",
+                    "SOC 2 & AI Security",
                     "AI-Augmented Developer",
                     "DevOps Engineer · Caltech",
                     "Homelab Sysadmin",
@@ -905,7 +908,7 @@ export default function Page() {
               transition={{ duration: 0.5, delay: 0.8 }}
               className="max-w-lg text-muted-foreground"
             >
-              Product engineer and technical generalist from the UK with 8 years of experience. I don&apos;t just write code—I architect solutions, manage AI agents, review their output, and ship complete products. Currently trekking through {CURRENT_LOCATION}, building side projects like{" "}
+              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. Currently trekking through {CURRENT_LOCATION}, building side projects like{" "}
               <a href="https://myetal.app" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">MyEtAl</a>
               {" "}to solve real problems I find along the way.
             </motion.p>
@@ -989,7 +992,7 @@ export default function Page() {
               <div>
                 <p className="text-sm font-medium">Contracting</p>
                 <p className="text-sm text-muted-foreground">
-                  Dama Health — AI clinician copilot, plus HIPAA &amp; GDPR compliance engineering
+                  Dama Health — AI clinician copilot, SOC 2 Type 1 on Vanta, HIPAA &amp; GDPR
                 </p>
               </div>
             </button>
@@ -1244,7 +1247,7 @@ export default function Page() {
               Let&apos;s Work Together
             </h2>
             <p className="text-muted-foreground">
-              Open to side projects, contract roles, and everything in between
+              Contract builds, security and compliance work, and everything in between
             </p>
           </div>
 
@@ -1327,6 +1330,13 @@ export default function Page() {
                   <span className="text-foreground font-medium">PostHog</span>, and manage delivery with{" "}
                   <span className="text-foreground font-medium">Linear</span>.
                   This makes me a force multiplier—one person delivering what traditionally takes a team.
+                </p>
+                <p className="text-muted-foreground">
+                  I also handle the security work most product teams put off. At Dama Health I ran the{" "}
+                  <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
+                  <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
+                  13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
+                  your team, alongside the build work.
                 </p>
                 <p className="text-muted-foreground">
                   I&apos;m tech-agnostic and adapt to whatever your stack needs. I also have strong{" "}
