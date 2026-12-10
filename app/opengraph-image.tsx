@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 export const revalidate = false;
 
 // Image metadata
-export const alt = "James Dimonaco - Full Stack Developer";
+export const alt = "James Dimonaco - Contract engineer for AI and health-tech";
 export const size = {
   width: 1200,
   height: 630,
@@ -82,7 +82,7 @@ export default async function Image() {
             marginBottom: "30px",
           }}
         >
-          Full Stack Developer
+          Contract engineer for AI and health-tech
         </div>
 
         {/* Stats row */}
