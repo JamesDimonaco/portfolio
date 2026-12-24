@@ -106,7 +106,7 @@ export function InquiryForm() {
             name="message"
             placeholder="What are you building, and what do you need help with?"
             required
-            maxLength={5000}
+            maxLength={3600}
             className="min-h-28"
           />
         </FieldContent>

@@ -7,9 +7,24 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
-const MAX_MESSAGE = 5000;
-// Telegram messages cap at 4096 chars — leave headroom for the header lines
-const MAX_TELEGRAM_TEXT = 3800;
+// Telegram messages cap at 4096 chars, and the header lines can take about 400
+const MAX_MESSAGE = 3600;
+
+// Best effort: the count lives in one server instance's memory. A Vercel Firewall rule is the real limit.
+const MAX_SENDS = 5;
+const WINDOW_MS = 10 * 60 * 1000;
+const sends = new Map<string, number[]>();
+
+function overLimit(ip: string): boolean {
+  const since = Date.now() - WINDOW_MS;
+  for (const [key, times] of sends) {
+    if (times[times.length - 1] <= since) sends.delete(key);
+  }
+  const recent = (sends.get(ip) ?? []).filter((t) => t > since);
+  if (recent.length >= MAX_SENDS) return true;
+  sends.set(ip, [...recent, Date.now()]);
+  return false;
+}
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -42,6 +57,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "That email address doesn't look right." }, { status: 400 });
   }
 
+  // Vercel sets this header itself, so a visitor can't fake it
+  if (overLimit(req.headers.get("x-real-ip") ?? "unknown")) {
+    return NextResponse.json(
+      { error: "That's a lot of messages. Please email me directly instead." },
+      { status: 429 }
+    );
+  }
+
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
     console.error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — inquiry could not be sent", { name, email });
     return NextResponse.json(
@@ -55,7 +78,7 @@ export async function POST(req: NextRequest) {
     `From: ${name}`,
     `Email: ${email}`,
     "",
-    message.slice(0, MAX_TELEGRAM_TEXT),
+    message,
   ].join("\n");
 
   try {
