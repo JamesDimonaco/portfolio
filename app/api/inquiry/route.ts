@@ -10,7 +10,7 @@ const MAX_EMAIL = 254;
 // Telegram messages cap at 4096 chars, and the header lines can take about 400
 const MAX_MESSAGE = 3600;
 
-// Best effort: the count lives in one server instance's memory. A Vercel Firewall rule is the real limit.
+// Best effort: the count lives in one server instance's memory. A hard limit needs a Vercel Firewall rule on this path.
 const MAX_SENDS = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 const sends = new Map<string, number[]>();
@@ -49,7 +49,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please fill in your name, email, and message." }, { status: 400 });
   }
 
-  if (name.length > MAX_NAME || email.length > MAX_EMAIL || message.length > MAX_MESSAGE) {
+  if (message.length > MAX_MESSAGE) {
+    return NextResponse.json(
+      { error: `Your message is too long. Please keep it under ${MAX_MESSAGE} characters.` },
+      { status: 400 }
+    );
+  }
+
+  if (name.length > MAX_NAME || email.length > MAX_EMAIL) {
     return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
   }
 
