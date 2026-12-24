@@ -178,20 +178,20 @@ const featuredTechs = ["TypeScript", "React", "Next.js", "Node.js", "Kubernetes"
 
 const services = [
   {
+    title: "SOC 2 & HIPAA Readiness",
+    description: "Get audit-ready on Vanta: policies, controls, vendor reviews and evidence",
+  },
+  {
+    title: "AI Security Review",
+    description: "Check your AI features for prompt injection, data leaks and weak access checks",
+  },
+  {
     title: "Build web and AI products",
     description: "New products and features in TypeScript, React and Next.js, from the first commit to production.",
   },
   {
     title: "Fix or take over an existing one",
     description: "I pick up a codebase someone else wrote, steady it and keep it shipping. That is how I came to run Dama Assist.",
-  },
-  {
-    title: "Add-on: security review of AI features",
-    description: "I test your AI features for prompt injection, data leaks and missing access checks. Then I fix what I find.",
-  },
-  {
-    title: "Add-on: getting ready for a SOC 2-style review",
-    description: "Policies, vendor checks, a risk register and restore tests. I run this programme at Dama Health on Vanta.",
   },
 ];
 
@@ -768,6 +768,7 @@ export default function Page() {
                 <RotatingTypewriter
                   texts={[
                     "Contract developer for web and AI products",
+                    "SOC 2 & AI Security",
                     "Security reviews for AI features",
                     "Part-time and remote",
                   ]}
@@ -780,7 +781,7 @@ export default function Page() {
               transition={{ duration: 0.5, delay: 0.8 }}
               className="max-w-lg text-muted-foreground"
             >
-              I&apos;m a UK developer with 8 years of experience. I build and fix web and AI products for startups and small businesses, and I can review your AI features for security. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
+              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
               <a href="https://myetal.app" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">MyEtAl</a>
               {" "}along the way.
             </motion.p>
@@ -868,7 +869,7 @@ export default function Page() {
               <div>
                 <p className="text-sm font-medium">Contracting</p>
                 <p className="text-sm text-muted-foreground">
-                  Tech lead on Dama Assist, an AI copilot for clinicians, plus its security and compliance
+                  Dama Health — AI clinician copilot, SOC 2 Type 1 on Vanta, HIPAA &amp; GDPR
                 </p>
               </div>
             </button>
@@ -1126,8 +1127,8 @@ export default function Page() {
               Work with me
             </h2>
             <p className="max-w-prose text-muted-foreground">
-              I build and fix web and AI products for startups and small businesses.
-              Security review is an add-on. I contract through my UK company, J M Dimonaco LTD.
+              Contract builds, security and compliance work, and everything in between.
+              I contract through my UK company, J M Dimonaco LTD.
             </p>
           </div>
 
@@ -1209,9 +1210,12 @@ export default function Page() {
                   <span className="text-foreground font-medium">Linear</span>.
                 </p>
                 <p className="text-muted-foreground">
-                  Security is where more of my time is going. At Dama Health I own the security
-                  programme, so I know what a SOC 2-style review asks for. On AI features I look
-                  for prompt injection, data leaks and missing access checks.
+                  I also handle the security work most product teams put off. At Dama Health I ran the{" "}
+                  <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
+                  <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
+                  13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
+                  your team, alongside the build work. On AI features I look for prompt injection, data
+                  leaks and missing access checks.
                 </p>
               </CardContent>
             </Card>

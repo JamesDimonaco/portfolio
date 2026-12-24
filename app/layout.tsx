@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -16,8 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://james.dimonaco.co.uk"),
-  title: "James Dimonaco | Contract developer for web and AI products",
-  description: "UK contract developer with 8 years of experience. I build and fix web and AI products for startups and small businesses, and review AI features for security. Part-time and remote.",
+  title: "James Dimonaco | Contract engineer for AI and health-tech",
+  description: "UK contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security. TypeScript, Next.js, React Native and infrastructure.",
   alternates: { canonical: "/" },
   keywords: [
     "James Dimonaco",
@@ -31,20 +32,24 @@ export const metadata: Metadata = {
     "Kubernetes",
     "Freelance Developer",
     "UK Developer",
+    "SOC 2",
+    "Vanta",
+    "HIPAA",
+    "AI Security",
   ],
   authors: [{ name: "James Dimonaco" }],
   creator: "James Dimonaco",
   openGraph: {
     type: "website",
     locale: "en_GB",
-    title: "James Dimonaco | Contract developer for web and AI products",
-    description: "I build and fix web and AI products for startups and small businesses, and review AI features for security. Part-time remote contracts.",
+    title: "James Dimonaco | Contract engineer for AI and health-tech",
+    description: "Contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security.",
     siteName: "James Dimonaco",
   },
   twitter: {
     card: "summary_large_image",
-    title: "James Dimonaco | Contract developer for web and AI products",
-    description: "I build and fix web and AI products for startups and small businesses. Part-time remote contracts.",
+    title: "James Dimonaco | Contract engineer for AI and health-tech",
+    description: "Contract engineer for AI and health-tech products that pass security review.",
     creator: "@jamesdimonaco",
   },
   robots: {
@@ -64,6 +69,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );

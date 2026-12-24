@@ -25,11 +25,12 @@ export const experience: Experience[] = [
     contract: true,
     summary: "London women\u2019s healthtech startup serving the US market. I\u2019m tech lead and main engineer on Dama Assist, an AI clinical decision-support copilot for clinicians treating menopause, hormone therapy and contraception. Part-time.",
     highlights: [
+      "Took Dama through its SOC 2 Type 1 on Vanta as Policy Owner for the security programme",
       "Took over the Dama Assist codebase in March 2026, after a colleague built the first version. Tech lead and main engineer since.",
       "Built organisations, plan tiers and message credits, and ownership checks on file uploads",
       "Did the security hardening, and set up CI and releases",
       "Run an LLM-as-judge eval harness with a pass/fail safety gate on every model, prompt or library change",
-      "Own security and the Vanta compliance programme as Policy Owner",
+      "HIPAA-aware design: PHI guardrails, tenant isolation checks, vendor security audit and a tested restore runbook",
       "Stack: Next.js on Vercel, Convex, Better Auth, Gemini on Vertex AI",
     ],
     link: "https://github.com/damahealth",
@@ -58,7 +59,8 @@ export const experience: Experience[] = [
         {
           title: "Compliance & security",
           items: [
-            "Policy Owner for the security programme on Vanta: data management, risk management, incident response, BC/DR and secure development policies",
+            "SOC 2 Type 1 completed on Vanta, with me as Policy Owner for the security programme",
+            "Wrote and own the data management, risk management, incident response, BC/DR and secure development policies",
             "Vendor security audit across 13 vendors, and a company risk register with AI-specific risks like clinical hallucination and prompt injection",
             "Quarterly data-restore runbook: first Convex restore test passed with 100% row-count fidelity, in ~30 minutes against a 4-hour RTO",
             "GDPR/CCPA planning for a UK company processing data in the US: cookie consent, privacy policy and Terms of Service",
