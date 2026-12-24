@@ -3,11 +3,17 @@ import Link from "next/link";
 import { experience } from "@/lib/experience";
 import { projects } from "@/lib/projects";
 
+const title = "CV | James Dimonaco";
+const description =
+  "CV of James Dimonaco, a UK contract developer. Web and AI products for startups and small businesses, with security review as an add-on.";
+
 export const metadata: Metadata = {
-  title: "CV | James Dimonaco",
-  description:
-    "CV of James Dimonaco, a UK contract developer. Web and AI products for startups and small businesses, with security review as an add-on.",
+  title,
+  description,
   alternates: { canonical: "/cv" },
+  // Setting these drops the inherited share image, so name it again
+  openGraph: { type: "website", locale: "en_GB", siteName: "James Dimonaco", title, description, images: "/opengraph-image" },
+  twitter: { card: "summary_large_image", creator: "@jamesdimonaco", title, description, images: "/opengraph-image" },
 };
 
 const skills = [
@@ -19,7 +25,7 @@ const skills = [
 ];
 
 const ownProductTitles = ["PageAlert", "Who Was When", "TaxonSync"];
-const ownProducts = projects.filter((p) => ownProductTitles.includes(p.title));
+const ownProducts = ownProductTitles.flatMap((title) => projects.filter((p) => p.title === title));
 
 const education = [
   "Caltech, DevOps Post Graduate Program, 2024",
@@ -33,7 +39,7 @@ const link = "underline underline-offset-4 hover:text-primary";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <h2 className="border-b border-border pb-1 text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="border-b border-border pb-1 print:border-neutral-300 text-lg font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -41,7 +47,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function CvPage() {
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 text-sm sm:px-6 sm:py-16 print:max-w-none print:p-0 print:text-black">
+    <main id="cv" className="mx-auto max-w-3xl space-y-8 px-4 py-10 text-sm sm:px-6 sm:py-16 print:max-w-none print:p-0 print:text-black">
       <Link href="/" className={`${muted} ${link} print:hidden`}>
         Back to the site
       </Link>

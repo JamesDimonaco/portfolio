@@ -764,7 +764,8 @@ export default function Page() {
               >
                 <ScrambleText text="James Dimonaco" delay={400} />
               </motion.h1>
-              <p className="text-lg text-muted-foreground">
+              {/* Two lines tall on phones, so the page doesn't jump as the text types */}
+              <p className="min-h-14 text-lg text-muted-foreground sm:min-h-0">
                 <RotatingTypewriter
                   texts={[
                     "Contract developer for web and AI products",
