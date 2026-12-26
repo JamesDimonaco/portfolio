@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
   if (message.length > MAX_MESSAGE) {
     return NextResponse.json(
-      { error: `Your message is too long. Please keep it under ${MAX_MESSAGE} characters.` },
+      { error: `Your message is too long. Please keep it to ${MAX_MESSAGE} characters or fewer.` },
       { status: 400 }
     );
   }
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
   // Vercel sets this header itself, so a visitor can't fake it
   if (overLimit(req.headers.get("x-real-ip") ?? "unknown")) {
     return NextResponse.json(
-      { error: "That's a lot of messages. Please email me directly instead." },
+      { error: "That's a lot of messages." },
       { status: 429 }
     );
   }
