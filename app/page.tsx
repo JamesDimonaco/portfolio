@@ -138,6 +138,7 @@ const techStack = [
   "Kubernetes",
   "Nginx",
   "Claude Code",
+  "T3 Code",
   "CodeRabbit",
   "PostHog",
   "Google Search Console",
@@ -991,8 +992,8 @@ export default function Page() {
               </p>
               <p className="text-muted-foreground">
                 I do a lot of the work with AI coding agents. I plan it, review what they write and
-                decide what ships. I use <span className="text-foreground font-medium">Claude Code</span> and{" "}
-                <span className="text-foreground font-medium">Cursor</span>, review code with{" "}
+                decide what ships. I mostly use <span className="text-foreground font-medium">T3 Code</span> with{" "}
+                <span className="text-foreground font-medium">Claude Code</span>, review code with{" "}
                 <span className="text-foreground font-medium">CodeRabbit</span>, track usage with{" "}
                 <span className="text-foreground font-medium">PostHog</span> and run delivery in{" "}
                 <span className="text-foreground font-medium">Linear</span>.
