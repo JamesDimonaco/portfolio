@@ -9,6 +9,7 @@ const githubHeaders = {
 };
 
 export interface LatestCommit {
+  /** Generic for private repos: this endpoint is public */
   message: string;
   date: string;
   /** Omitted for private repos — visitors can't see the commit anyway */
@@ -40,11 +41,9 @@ async function fetchLatestCommit(
     const message = first.commit.message.split("\n")[0]?.trim();
     const date = first.commit.committer?.date || first.commit.author?.date;
     if (!message || !date) return null;
-    return {
-      message,
-      date,
-      ...(isPrivate ? {} : { url: first.html_url }),
-    };
+    return isPrivate
+      ? { message: "Latest commit", date }
+      : { message, date, url: first.html_url };
   } catch {
     return null;
   }
