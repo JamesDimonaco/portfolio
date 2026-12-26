@@ -58,6 +58,20 @@ export const metadata: Metadata = {
   },
 };
 
+// Tells search engines which James Dimonaco this is
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "James Dimonaco",
+  url: "https://james.dimonaco.co.uk",
+  image: "https://james.dimonaco.co.uk/profile.jpg",
+  jobTitle: "Contract engineer",
+  sameAs: [
+    "https://github.com/JamesDimonaco",
+    "https://linkedin.com/in/james-dimonaco-436901160",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -68,6 +82,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+        />
         {children}
         <Analytics />
       </body>
