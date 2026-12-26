@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { Clock } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 // ============================================
 // UPDATE THIS WHEN YOU MOVE TO A NEW TIMEZONE
@@ -76,7 +75,7 @@ function formatHours(abs: number) {
   return Number.isInteger(abs) ? `${abs}h` : `${abs.toFixed(1)}h`;
 }
 
-export function TimezoneCompare({ variant = "nav" }: { variant?: "nav" | "hero" }) {
+export function TimezoneCompare() {
   const [open, setOpen] = useState(false);
   const [visitorTz, setVisitorTz] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -130,13 +129,6 @@ export function TimezoneCompare({ variant = "nav" }: { variant?: "nav" | "hero" 
     if (open) fetchDetails();
   }, [open, fetchDetails]);
 
-  function compactLabel() {
-    if (hourDiff === null) return null;
-    if (hourDiff === 0) return "same time";
-    const f = formatHours(Math.abs(hourDiff));
-    return hourDiff > 0 ? `${f} ahead` : `${f} behind`;
-  }
-
   function fullLabel() {
     if (hourDiff === null) return "My time";
     if (hourDiff === 0) return "We're in the same timezone";
@@ -154,30 +146,23 @@ export function TimezoneCompare({ variant = "nav" }: { variant?: "nav" | "hero" 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        className={cn(
-          "rounded-md text-muted-foreground transition-colors hover:text-foreground hover:bg-muted",
-          variant === "nav" && "px-2 py-1 flex items-center gap-1.5 text-xs tabular-nums",
-          variant === "hero" && "px-2 py-1.5 flex items-center gap-1.5 text-xs tabular-nums",
-        )}
+        className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs tabular-nums text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <Clock className="size-3.5" />
         <span className="sr-only">Compare timezones: </span>
-        {variant === "nav" && <span>{compactLabel() ?? "my time"}</span>}
-        {variant === "hero" && (
-          <span className="flex items-center gap-1">
-            <span>{fullLabel()}</span>
-            {hourDiff !== null && hourDiff !== 0 && (
-              <span aria-hidden="true">· tap</span>
-            )}
-          </span>
-        )}
+        <span className="flex items-center gap-1">
+          <span>{fullLabel()}</span>
+          {hourDiff !== null && hourDiff !== 0 && (
+            <span aria-hidden="true">· tap</span>
+          )}
+        </span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner
           className="isolate z-50 outline-none"
           side="bottom"
           sideOffset={4}
-          align={variant === "hero" ? "end" : "start"}
+          align="start"
         >
           <Popover.Popup aria-label="Timezone comparison" className="data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 ring-foreground/5 bg-popover text-popover-foreground rounded-2xl p-4 shadow-2xl ring-1 duration-100 z-50 origin-(--transform-origin) outline-none w-72">
             <div className="space-y-3">

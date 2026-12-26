@@ -6,6 +6,8 @@ export type Project = {
   isPrivate?: boolean;
   /** Shown in the Research section instead of the Projects grid */
   research?: boolean;
+  /** Has a scroll demo in components/project-demos.tsx, so small screens skip the card */
+  demo?: boolean;
   /** No longer running: listed by name under the Projects grid, code link only */
   archived?: boolean;
   description: string;
@@ -73,11 +75,21 @@ export const projects: Project[] = [
   {
     title: "PageAlert",
     repo: "JamesDimonaco/PageAlert",
+    demo: true,
     description:
       "AI-powered website monitoring. Paste a URL, describe what you're looking for in plain English, and get notified when it appears. Open source.",
     tech: ["TypeScript", "Next.js", "Convex", "Playwright", "Claude AI"],
     github: "https://github.com/JamesDimonaco/PageAlert",
     live: "https://pagealert.io",
+  },
+  {
+    title: "Can You See Apophis?",
+    repo: "JamesDimonaco/canyouseeapophis",
+    isPrivate: true,
+    description:
+      "Type in your town and see if, when and where to look for asteroid Apophis on Friday 13 April 2029. It has a live 3D tracker too.",
+    tech: ["TypeScript", "Next.js", "Three.js"],
+    live: "https://canyouseeapophis.com",
   },
   {
     title: "Trek Together",
@@ -109,6 +121,7 @@ export const projects: Project[] = [
   {
     title: "LexiKey",
     repo: "JamesDimonaco/LexiKey",
+    demo: true,
     description:
       "Typing practice for dyslexic learners, built around spelling patterns. I'm dyslexic myself, and I'm partly building it so I can type faster.",
     tech: ["TypeScript", "Next.js", "Convex", "Clerk"],
