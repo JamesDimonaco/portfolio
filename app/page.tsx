@@ -217,7 +217,9 @@ function SkillsAccordion({
   expanded: string | null;
   setExpanded: (section: string | null) => void;
 }) {
+  const [githubOpened, setGithubOpened] = useState(false);
   const toggle = (section: string) => {
+    if (section === "github") setGithubOpened(true);
     setExpanded(expanded === section ? null : section);
   };
 
@@ -270,8 +272,8 @@ function SkillsAccordion({
       title: "GitHub Activity",
       icon: Github,
       description: "Live stats from my profile",
-      // Fetches on mount, so only mount it once opened
-      content: expanded === "github" && <GitHubStats compact />,
+      // Fetches on mount, so wait until it is first opened
+      content: githubOpened && <GitHubStats compact />,
     },
     {
       id: "techstack",
@@ -531,6 +533,8 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
   );
 }
 
+// The page is rebuilt daily, so around the turn of the month the server and
+// browser can disagree for a few hours. Hence suppressHydrationWarning below.
 function AvailabilityCalendar() {
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, i) => {
@@ -545,8 +549,9 @@ function AvailabilityCalendar() {
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {months.map(({ label, status }) => (
           <div key={label} className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">{label}</span>
+            <span suppressHydrationWarning className="text-xs text-muted-foreground">{label}</span>
             <div
+              suppressHydrationWarning
               className={cn(
                 "h-2 w-full rounded-full",
                 status === "good" && "bg-green-500",
@@ -576,6 +581,7 @@ function ProjectCard({ project, commit }: { project: Project; commit?: LatestCom
           <CardTitle className="mr-auto flex flex-wrap items-center gap-2">
             {project.title}
             {isActive(commit) && <Badge>Active</Badge>}
+            {project.isPrivate && <Badge variant="outline">Private repo</Badge>}
           </CardTitle>
           {project.github && (
             <a href={project.github} target="_blank" rel="noopener" aria-label={`${project.title} code`} className={iconLink}>
@@ -890,7 +896,7 @@ export default function Page() {
             {researchProjects.map((project) => (
               <motion.div
                 key={project.title}
-                className={cn("min-w-0", project.demo && "max-lg:hidden")}
+                className="min-w-0"
                 layout
               >
                 <ProjectCard project={project} commit={commits?.[project.repo]} />

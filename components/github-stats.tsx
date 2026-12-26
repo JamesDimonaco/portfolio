@@ -169,7 +169,7 @@ export function GitHubStats({ compact = false }: { compact?: boolean }) {
       {/* Top Languages */}
       {stats?.topLanguages && stats.topLanguages.length > 0 && (
         <motion.div variants={staggerItem}>
-          <Card size="sm" className="hover:scale-100 hover:shadow-none hover:ring-foreground/10">
+          <Card size="sm">
             <CardContent>
               <div className="flex items-center gap-2 mb-3">
                 <Code className="size-4 text-primary" />

@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate, useInView, useMotionValueEvent, useScroll } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { Check, Github, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Keep in step with the `pinned` variant in app/globals.css
-const PINNED = "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 500px)";
+const PINNED = "(prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 500px)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const PLAY_SECONDS = 9;
 
@@ -26,7 +26,8 @@ function useMedia(query: string) {
 function useDemoProgress(ref: React.RefObject<HTMLElement | null>) {
   const pinned = useMedia(PINNED);
   const reducedMotion = useMedia(REDUCED_MOTION);
-  const inView = useInView(ref, { amount: 0.6, once: true });
+  // Starts when the card reaches the middle of the screen, however short the screen is
+  const inView = useInView(ref, { margin: "-45% -40%", once: true });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [scrolled, setScrolled] = useState(0);
   const [played, setPlayed] = useState(0);
@@ -61,13 +62,14 @@ type Demo = {
   name: string;
   intro: string;
   href: string;
+  code?: string;
   /** Each caption lights up once progress reaches `at` */
   captions: { at: number; text: string }[];
   className: string;
   Mock: (props: { p: number }) => React.ReactNode;
 };
 
-function DemoPanel({ name, intro, href, captions, className, Mock }: Demo) {
+function DemoPanel({ name, intro, href, code, captions, className, Mock }: Demo) {
   const ref = useRef<HTMLElement>(null);
   const p = useDemoProgress(ref);
   const current = captions.findLastIndex((caption) => p >= caption.at);
@@ -80,25 +82,38 @@ function DemoPanel({ name, intro, href, captions, className, Mock }: Demo) {
       <div className="flex py-5 lg:items-center lg:py-20 pinned:sticky pinned:top-0 pinned:h-svh pinned:pt-14 pinned:pb-0">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-16 lg:px-6 xl:px-0">
           <div className="space-y-2 lg:space-y-6">
-            <h3 className="text-2xl font-extrabold tracking-tight lg:text-6xl">
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener"
-                className="rounded-sm underline decoration-2 underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-current lg:decoration-4 lg:underline-offset-8"
-              >
-                {name}
-              </a>
-            </h3>
+            <div className="flex items-center justify-between lg:justify-start lg:gap-6">
+              <h3 className="text-2xl font-extrabold tracking-tight lg:text-6xl">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener"
+                  className="rounded-sm underline decoration-2 underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-current lg:decoration-4 lg:underline-offset-8"
+                >
+                  {name}
+                </a>
+              </h3>
+              {code && (
+                <a
+                  href={code}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${name} code`}
+                  className="rounded-md p-1.5 outline-none hover:bg-white/15 focus-visible:ring-[3px] focus-visible:ring-current"
+                >
+                  <Github className="size-5 lg:size-7" />
+                </a>
+              )}
+            </div>
             <p className="max-w-md text-sm lg:text-xl">{intro}</p>
             {/* Small screens show the current caption only, in a fixed two-line space so the card never changes height */}
-            <ol className="max-lg:h-12 text-sm lg:space-y-2 lg:text-lg">
+            <ol className="max-lg:motion-safe:h-12 text-sm lg:space-y-2 lg:text-lg">
               {captions.map((caption, i) => (
                 <li
                   key={caption.text}
                   className={cn(
                     "transition-opacity duration-300",
-                    i === current ? "font-bold" : "opacity-60 max-lg:sr-only",
+                    i === current ? "font-bold" : "opacity-60 max-lg:motion-safe:sr-only",
                   )}
                 >
                   {caption.text}
@@ -324,6 +339,7 @@ const demos: Demo[] = [
     name: "PageAlert",
     intro: "It checks a web page and messages you when the thing you want turns up.",
     href: "https://pagealert.io",
+    code: "https://github.com/JamesDimonaco/PageAlert",
     captions: [
       { at: 0, text: "Paste a link to the page." },
       { at: 0.3, text: "Say what you're after in plain English." },
@@ -336,6 +352,7 @@ const demos: Demo[] = [
     name: "LexiKey",
     intro: "Typing practice for dyslexic people, which I'm building partly so I can type faster.",
     href: "https://www.lexikey.org",
+    code: "https://github.com/JamesDimonaco/LexiKey",
     captions: [
       { at: 0, text: "Type words grouped by spelling rule." },
       { at: 0.19, text: "Miss one and it comes back." },

@@ -49,7 +49,6 @@ export const projects: Project[] = [
   {
     title: "TaxonSync",
     repo: "JamesDimonaco/taxon-sync",
-    demo: true,
     isPrivate: true,
     research: true,
     description:

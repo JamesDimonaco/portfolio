@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 /* Pin the project demos only on big screens, and only when motion is welcome.
    Keep in step with PINNED in components/project-demos.tsx. */
-@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 500px));
+@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 500px));
 
 @theme inline {
   --color-background: var(--background);
