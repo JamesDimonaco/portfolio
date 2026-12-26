@@ -700,7 +700,8 @@ export default function Page() {
     });
   }, [commits]);
   const researchProjects = sortedProjects.filter((p) => p.research);
-  const otherProjects = sortedProjects.filter((p) => !p.research);
+  const otherProjects = sortedProjects.filter((p) => !p.research && !p.archived);
+  const archivedProjects = projects.filter((p) => p.archived);
   const experienceRef = useRef(null);
   const experienceInView = useInView(experienceRef, { once: true, margin: "-100px" });
   const statsRef = useRef(null);
@@ -756,14 +757,9 @@ export default function Page() {
           </motion.div>
           <div className="space-y-4">
             <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="text-3xl font-bold tracking-tight cursor-default"
-              >
+              <h1 className="text-3xl font-bold tracking-tight cursor-default">
                 <ScrambleText text="James Dimonaco" delay={400} />
-              </motion.h1>
+              </h1>
               {/* Two lines tall on phones, so the page doesn't jump as the text types */}
               <p className="min-h-14 text-lg text-muted-foreground sm:min-h-0">
                 <RotatingTypewriter
@@ -783,7 +779,7 @@ export default function Page() {
               className="max-w-lg text-muted-foreground"
             >
               Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
-              <a href="https://myetal.app" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">MyEtAl</a>
+              <a href="https://pagealert.io" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">PageAlert</a>
               {" "}along the way.
             </motion.p>
             <motion.div
@@ -884,7 +880,7 @@ export default function Page() {
               <div>
                 <p className="text-sm font-medium">Building</p>
                 <p className="text-sm text-muted-foreground">
-                  Tools for researchers: MyEtAl, Research Homepage, taxon-sync
+                  PageAlert and LexiKey, plus two research tools, MyEtAl and TaxonSync
                 </p>
               </div>
             </button>
@@ -1006,6 +1002,22 @@ export default function Page() {
                   </motion.div>
                 ))}
               </div>
+              <p className="text-sm text-muted-foreground">
+                Older projects, no longer running:{" "}
+                {archivedProjects.map((project, index) => (
+                  <span key={project.title}>
+                    {index > 0 && ", "}
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener"
+                      className="underline underline-offset-4 transition-colors hover:text-foreground"
+                    >
+                      {project.title}
+                    </a>
+                  </span>
+                ))}
+              </p>
             </TabsContent>
 
             {/* Skills Tab */}
