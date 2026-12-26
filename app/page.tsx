@@ -269,7 +269,8 @@ function SkillsAccordion({
       title: "GitHub Activity",
       icon: Github,
       description: "Live stats from my profile",
-      content: <GitHubStats compact />,
+      // Fetches on mount, so only mount it once opened
+      content: expanded === "github" && <GitHubStats compact />,
     },
     {
       id: "techstack",
@@ -683,19 +684,19 @@ export default function Page() {
           </h1>
           <nav aria-label="Sections" className="flex h-full items-center justify-end sm:gap-1">
             {[
-              { label: "Projects", id: "built" },
-              { label: "Experience", id: "experience", phoneHidden: true },
-              { label: "Research", id: "research", phoneHidden: true },
-              { label: "Skills", id: "skills", phoneHidden: true },
-              { label: "Testimonials", id: "testimonials", phoneHidden: true },
+              { label: "Projects", id: "built", hide: "max-lg:hidden" },
+              { label: "Experience", id: "experience", hide: "max-[374px]:hidden" },
+              { label: "Research", id: "research", hide: "max-lg:hidden" },
+              { label: "Skills", id: "skills", hide: "max-lg:hidden" },
+              { label: "Testimonials", id: "testimonials", hide: "max-lg:hidden" },
               { label: "Contact", id: "work-together" },
             ].map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 className={cn(
-                  "rounded-md px-1.5 py-2 text-sm outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2.5",
-                  item.phoneHidden && "max-md:hidden",
+                  "rounded-md px-1 py-2 text-sm outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2.5",
+                  item.hide,
                 )}
               >
                 {item.label}
@@ -759,7 +760,7 @@ export default function Page() {
                   </a>
                 </div>
               </div>
-              <TimezoneCompare variant="hero" />
+              <TimezoneCompare />
             </div>
             <Image
               src="/profile.jpg"
@@ -900,9 +901,7 @@ export default function Page() {
           <p className="text-sm text-muted-foreground">
             8 years, mostly in startups. Click a card to expand it.
           </p>
-          <div
-            className="grid gap-4"
-          >
+          <div className="grid gap-4">
             {experience.map((exp) => (
               <ExperienceCard
                 key={exp.company}
@@ -951,36 +950,32 @@ export default function Page() {
               </div>
               <div className="grid gap-4">
                 {testimonials.map((t) => (
-                  <div
-                    key={t.name}
-                  >
-                    <Card>
-                      <CardContent className="space-y-4">
-                        <p className="max-w-prose text-base italic text-muted-foreground sm:text-lg">
-                          &ldquo;{t.quote}&rdquo;
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium">{t.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {t.role} · {t.company}
-                            </p>
-                          </div>
-                          {t.linkedin && (
-                            <a
-                              href={t.linkedin}
-                              target="_blank"
-                              rel="noopener"
-                              aria-label={`${t.name} on LinkedIn`}
-                              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-                            >
-                              <Linkedin className="size-4" />
-                            </a>
-                          )}
+                  <Card key={t.name}>
+                    <CardContent className="space-y-4">
+                      <p className="max-w-prose text-base italic text-muted-foreground sm:text-lg">
+                        &ldquo;{t.quote}&rdquo;
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium">{t.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {t.role} · {t.company}
+                          </p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </div>
+                        {t.linkedin && (
+                          <a
+                            href={t.linkedin}
+                            target="_blank"
+                            rel="noopener"
+                            aria-label={`${t.name} on LinkedIn`}
+                            className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+                          >
+                            <Linkedin className="size-4" />
+                          </a>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             </section>
@@ -1002,92 +997,79 @@ export default function Page() {
           </div>
 
           {/* Status Cards */}
-          <div
-            className="grid gap-4 sm:grid-cols-3"
-          >
-            <div>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <MapPin className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Location</p>
-                      <p className="text-sm text-muted-foreground">{CURRENT_BASE}</p>
-                    </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Card size="sm">
+              <CardContent>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+                    <MapPin className="size-5 text-primary" />
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <Calendar className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Experience</p>
-                      <p className="text-sm text-muted-foreground">8 years</p>
-                    </div>
+                  <div>
+                    <p className="text-sm font-medium">Location</p>
+                    <p className="text-sm text-muted-foreground">{CURRENT_BASE}</p>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <Users className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Team Lead</p>
-                      <p className="text-sm text-muted-foreground">Up to 8 people</p>
-                    </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card size="sm">
+              <CardContent>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+                    <Calendar className="size-5 text-primary" />
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-
-          {/* About */}
-          <div
-          >
-            <Card>
-              <CardContent className="max-w-prose space-y-4">
-                <p className="text-muted-foreground">
-                  I started coding young and never stopped. I&apos;ve spent 8 years building products,
-                  mostly in startups, and led a team of 8 (6 devs, QA and a designer). I&apos;m used
-                  to working with founders and non-technical partners.
-                </p>
-                <p className="text-muted-foreground">
-                  I do a lot of the work with AI coding agents. I plan it, review what they write and
-                  decide what ships. I use <span className="text-foreground font-medium">Claude Code</span> and{" "}
-                  <span className="text-foreground font-medium">Cursor</span>, review code with{" "}
-                  <span className="text-foreground font-medium">CodeRabbit</span>, track usage with{" "}
-                  <span className="text-foreground font-medium">PostHog</span> and run delivery in{" "}
-                  <span className="text-foreground font-medium">Linear</span>.
-                </p>
-                <p className="text-muted-foreground">
-                  I also handle the security work most product teams put off. At Dama Health I ran the{" "}
-                  <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
-                  <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
-                  13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
-                  your team, alongside the build work. On AI features I look for prompt injection, data
-                  leaks and missing access checks.
-                </p>
+                  <div>
+                    <p className="text-sm font-medium">Experience</p>
+                    <p className="text-sm text-muted-foreground">8 years</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card size="sm">
+              <CardContent>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
+                    <Users className="size-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">Team Lead</p>
+                    <p className="text-sm text-muted-foreground">Up to 8 people</p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
 
+          {/* About */}
+          <Card>
+            <CardContent className="max-w-prose space-y-4">
+              <p className="text-muted-foreground">
+                I started coding young and never stopped. I&apos;ve spent 8 years building products,
+                mostly in startups, and led a team of 8 (6 devs, QA and a designer). I&apos;m used
+                to working with founders and non-technical partners.
+              </p>
+              <p className="text-muted-foreground">
+                I do a lot of the work with AI coding agents. I plan it, review what they write and
+                decide what ships. I use <span className="text-foreground font-medium">Claude Code</span> and{" "}
+                <span className="text-foreground font-medium">Cursor</span>, review code with{" "}
+                <span className="text-foreground font-medium">CodeRabbit</span>, track usage with{" "}
+                <span className="text-foreground font-medium">PostHog</span> and run delivery in{" "}
+                <span className="text-foreground font-medium">Linear</span>.
+              </p>
+              <p className="text-muted-foreground">
+                I also handle the security work most product teams put off. At Dama Health I ran the{" "}
+                <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
+                <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
+                13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
+                your team, alongside the build work. On AI features I look for prompt injection, data
+                leaks and missing access checks.
+              </p>
+            </CardContent>
+          </Card>
+
           {/* Services */}
           <div className="space-y-4">
             <h3 className="text-lg font-medium">What I offer</h3>
-            <div
-              className="grid gap-3 sm:grid-cols-2"
-            >
+            <div className="grid gap-3 sm:grid-cols-2">
               {services.map((service) => (
                 <div key={service.title} className="flex gap-3">
                   <div className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
@@ -1101,48 +1083,42 @@ export default function Page() {
           </div>
 
           {/* Inquiry Form */}
-          <div
-          >
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Get in touch</CardTitle>
-                <CardDescription>
-                  Tell me what you&apos;re building or what needs fixing. I&apos;ll reply within a day.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <InquiryForm />
-              </CardContent>
-            </Card>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Get in touch</CardTitle>
+              <CardDescription>
+                Tell me what you&apos;re building or what needs fixing. I&apos;ll reply within a day.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <InquiryForm />
+            </CardContent>
+          </Card>
 
           {/* Availability */}
-          <div
-          >
-            <Card className="border-primary/50 bg-primary/5">
-              <CardContent className="pt-6 space-y-5">
-                <p className="max-w-prose text-muted-foreground text-center sm:text-left">
-                  I take part-time remote contracts with UK, EU and US clients. This shows how
-                  much time I have over the next six months.
-                </p>
+          <Card className="border-primary/50 bg-primary/5">
+            <CardContent className="pt-6 space-y-5">
+              <p className="max-w-prose text-muted-foreground text-center sm:text-left">
+                I take part-time remote contracts with UK, EU and US clients. This shows how
+                much time I have over the next six months.
+              </p>
 
-                {/* Availability calendar */}
-                <AvailabilityCalendar />
+              {/* Availability calendar */}
+              <AvailabilityCalendar />
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
-                  <a
-                    href="https://wa.me/447402440605"
-                    target="_blank"
-                    rel="noopener"
-                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
-                  >
-                    <MessageCircle className="size-4" />
-                    WhatsApp
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
+                <a
+                  href="https://wa.me/447402440605"
+                  target="_blank"
+                  rel="noopener"
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
+                >
+                  <MessageCircle className="size-4" />
+                  WhatsApp
+                </a>
+              </div>
+            </CardContent>
+          </Card>
         </section>
       </div>
     </main>

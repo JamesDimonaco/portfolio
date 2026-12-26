@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Pin the project demos only when motion is welcome and the screen can fit them.
+   Keep in step with PINNED in components/project-demos.tsx. */
+@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (min-height: 500px));
+@custom-variant short (@media (max-height: 620px));
 
 @theme inline {
   --color-background: var(--background);

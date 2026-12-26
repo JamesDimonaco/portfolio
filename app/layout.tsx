@@ -6,6 +6,9 @@ import "./globals.css";
 // Made for readers who find letters hard to tell apart
 const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-sans" });
 
+// Rebuild daily so the availability months stay right without a deploy
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://james.dimonaco.co.uk"),
   title: "James Dimonaco | Contract engineer for AI and health-tech",
@@ -69,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${atkinson.variable} dark`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${atkinson.variable} dark`}>
       <body className="antialiased">
         <script
           type="application/ld+json"

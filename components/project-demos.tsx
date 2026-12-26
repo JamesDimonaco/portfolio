@@ -5,17 +5,18 @@ import { useMotionValueEvent, useScroll } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+// Keep in step with the `pinned` variant in app/globals.css
+const PINNED = "(prefers-reduced-motion: no-preference) and (min-height: 500px)";
 
-function useReducedMotion() {
+function usePinned() {
   return useSyncExternalStore(
     (onChange) => {
-      const query = window.matchMedia(REDUCED_MOTION);
+      const query = window.matchMedia(PINNED);
       query.addEventListener("change", onChange);
       return () => query.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
+    () => window.matchMedia(PINNED).matches,
+    () => true,
   );
 }
 
@@ -41,21 +42,21 @@ type Demo = {
 /** A panel that stays on screen while scrolling plays its demo from 0 to 1. */
 function DemoPanel({ name, intro, href, captions, className, Mock }: Demo) {
   const ref = useRef<HTMLElement>(null);
-  const reducedMotion = useReducedMotion();
+  const pinned = usePinned();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [progress, setProgress] = useState(0);
   useMotionValueEvent(scrollYProgress, "change", (value) => setProgress(Math.round(value * 200) / 200));
 
-  // Reduced motion gets the finished demo, with nothing pinned
-  const p = reducedMotion ? 1 : progress;
+  // Reduced motion and very short screens get the finished demo
+  const p = pinned ? progress : 1;
   const current = captions.findLastIndex((caption) => p >= caption.at);
 
   return (
-    <section ref={ref} className={cn("relative motion-safe:h-[220vh] motion-safe:lg:h-[300vh]", className)}>
-      <div className="sticky top-0 flex h-svh items-center pt-14 motion-reduce:static motion-reduce:h-auto motion-reduce:py-20">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-[2fr_3fr] xl:px-0 lg:gap-16">
-          <div className="space-y-3 lg:space-y-6">
-            <h3 className="text-4xl font-extrabold tracking-tight lg:text-6xl">{name}</h3>
+    <section ref={ref} className={cn("relative pinned:h-[220vh] pinned:lg:h-[300vh]", className)}>
+      <div className="flex items-center py-20 pinned:sticky pinned:top-0 pinned:h-svh pinned:pt-14 pinned:pb-0">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 short:gap-3 sm:px-6 lg:grid-cols-[2fr_3fr] xl:px-0 lg:gap-16">
+          <div className="space-y-3 short:space-y-1.5 lg:space-y-6">
+            <h3 className="text-4xl font-extrabold tracking-tight short:text-3xl lg:text-6xl">{name}</h3>
             <p className="max-w-md text-base lg:text-xl">{intro}</p>
             {/* Phones have room for the current caption only */}
             <ol className="min-h-12 space-y-1 text-base lg:space-y-2 lg:text-lg">
@@ -64,7 +65,7 @@ function DemoPanel({ name, intro, href, captions, className, Mock }: Demo) {
                   key={caption.text}
                   className={cn(
                     "transition-opacity duration-300",
-                    !reducedMotion && i !== current ? "opacity-60 max-lg:sr-only" : "font-bold",
+                    pinned && i !== current ? "opacity-60 max-lg:sr-only" : "font-bold",
                   )}
                 >
                   {caption.text}
@@ -99,7 +100,7 @@ const DEAL_PRICE = "£1,599";
 
 function GraphicsCard({ fans, colour }: { fans: number; colour: string }) {
   return (
-    <div className="flex h-9 w-fit items-center gap-1 rounded-md px-1.5 lg:h-14 lg:gap-1.5 lg:px-2" style={{ background: colour }}>
+    <div className="flex h-9 w-fit items-center gap-1 rounded-md px-1.5 short:max-lg:hidden lg:h-14 lg:gap-1.5 lg:px-2" style={{ background: colour }}>
       {Array.from({ length: fans }, (_, i) => (
         <span key={i} className="size-5 rounded-full border-[5px] border-white/25 bg-black/40 lg:size-9 lg:border-8" />
       ))}
@@ -136,14 +137,15 @@ function PageAlertMock({ p }: { p: number }) {
           })}
         </div>
       </div>
-      <div className="grid gap-2.5 rounded-xl bg-white p-4 shadow-xl lg:gap-4 lg:p-6">
+      <div className="grid gap-2.5 rounded-xl bg-white p-4 short:max-lg:p-3 shadow-xl lg:gap-4 lg:p-6">
         <MockField label="URL to monitor" value={url} typing={p > 0.02 && p < 0.25} />
         <MockField label="What are you looking for?" value={wish} typing={p > 0.33 && p < 0.55} />
       </div>
       <div
         className={cn(
-          "absolute -bottom-5 left-4 right-4 rounded-xl bg-[#14161c] p-4 text-white shadow-2xl transition duration-500 ease-out sm:left-auto sm:w-80",
-          alerted ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0",
+          // Drops in from the top on phones, so it never covers what was asked for
+          "absolute inset-x-3 -top-3 rounded-xl bg-[#14161c] px-4 py-2 text-white shadow-2xl transition duration-500 ease-out sm:left-auto sm:right-4 sm:w-80 lg:-bottom-5 lg:top-auto lg:py-4",
+          alerted ? "translate-y-0 opacity-100" : "-translate-y-6 opacity-0 lg:translate-y-10",
         )}
       >
         <p className="font-bold">PageAlert</p>
@@ -273,7 +275,7 @@ function TaxonSyncMock({ p }: { p: number }) {
             <div
               key={database.name}
               className={cn(
-                "flex items-baseline justify-between gap-3 px-2 py-2.5 transition-colors duration-500 lg:py-4 lg:text-xl",
+                "flex items-baseline justify-between gap-3 px-2 py-2.5 transition-colors duration-500 short:max-lg:py-1 lg:py-4 lg:text-xl",
                 compared && stillOld && "bg-[#f3c9a8]",
               )}
             >
