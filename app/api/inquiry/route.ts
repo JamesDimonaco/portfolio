@@ -7,9 +7,24 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 254;
-const MAX_MESSAGE = 5000;
-// Telegram messages cap at 4096 chars — leave headroom for the header lines
-const MAX_TELEGRAM_TEXT = 3800;
+// Telegram messages cap at 4096 chars, and the header lines can take about 400
+const MAX_MESSAGE = 3600;
+
+// Best effort: the count lives in one server instance's memory. A hard limit needs a Vercel Firewall rule on this path.
+const MAX_SENDS = 5;
+const WINDOW_MS = 10 * 60 * 1000;
+const sends = new Map<string, number[]>();
+
+function overLimit(ip: string): boolean {
+  const since = Date.now() - WINDOW_MS;
+  for (const [key, times] of sends) {
+    if (times[times.length - 1] <= since) sends.delete(key);
+  }
+  const recent = (sends.get(ip) ?? []).filter((t) => t > since);
+  if (recent.length >= MAX_SENDS) return true;
+  sends.set(ip, [...recent, Date.now()]);
+  return false;
+}
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -34,12 +49,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please fill in your name, email, and message." }, { status: 400 });
   }
 
-  if (name.length > MAX_NAME || email.length > MAX_EMAIL || message.length > MAX_MESSAGE) {
+  if (message.length > MAX_MESSAGE) {
+    return NextResponse.json(
+      { error: `Your message is too long. Please keep it to ${MAX_MESSAGE} characters or fewer.` },
+      { status: 400 }
+    );
+  }
+
+  if (name.length > MAX_NAME || email.length > MAX_EMAIL) {
     return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
   }
 
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "That email address doesn't look right." }, { status: 400 });
+  }
+
+  // Vercel sets this header itself, so a visitor can't fake it
+  if (overLimit(req.headers.get("x-real-ip") ?? "unknown")) {
+    return NextResponse.json(
+      { error: "That's a lot of messages." },
+      { status: 429 }
+    );
   }
 
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
@@ -55,7 +85,7 @@ export async function POST(req: NextRequest) {
     `From: ${name}`,
     `Email: ${email}`,
     "",
-    message.slice(0, MAX_TELEGRAM_TEXT),
+    message,
   ].join("\n");
 
   try {
