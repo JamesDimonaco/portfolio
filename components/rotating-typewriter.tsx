@@ -17,7 +17,8 @@ export function RotatingTypewriter({
   deleteSpeed = 40,
   pauseDuration = 2000,
 }: RotatingTypewriterProps) {
-  const [displayText, setDisplayText] = useState("");
+  // Starts on the first text so the server-rendered HTML has a headline.
+  const [displayText, setDisplayText] = useState(texts[0]);
   const [textIndex, setTextIndex] = useState(0);
   const [phase, setPhase] = useState<"typing" | "pausing" | "deleting">("typing");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);

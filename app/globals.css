@@ -128,4 +128,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  @media print {
+    body:has(#cv) {
+      background: white;
+    }
+  }
 }

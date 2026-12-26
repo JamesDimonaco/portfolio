@@ -3,8 +3,9 @@
 import { useState, useEffect, useMemo, useId } from "react";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, Sparkles, ChevronDown, Briefcase, Code, Wrench, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock } from "lucide-react";
+import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, Sparkles, ChevronDown, Briefcase, Code, Wrench, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock, FileText } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Card,
   CardHeader,
@@ -33,6 +34,7 @@ import { TimezoneCompare } from "@/components/timezone-compare";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { InquiryForm } from "@/components/inquiry-form";
 import { projects, type Project } from "@/lib/projects";
+import { experience, type DeepDive, type Experience } from "@/lib/experience";
 import type { LatestCommit } from "@/app/api/commits/route";
 
 // ============================================
@@ -102,138 +104,6 @@ function relativeDate(iso: string): string {
   if (diffMonths < 12) return `${diffMonths}mo ago`;
   return `${Math.floor(diffMonths / 12)}y ago`;
 }
-
-type DeepDive = {
-  intro: string;
-  sections: { title: string; items: string[] }[];
-};
-
-type Experience = {
-  company: string;
-  role: string;
-  period: string;
-  status: "active" | "past";
-  contract?: boolean;
-  summary: string;
-  highlights: string[];
-  link?: string;
-  deepDive?: DeepDive;
-};
-
-const experience: Experience[] = [
-  {
-    company: "PinTraveler",
-    role: "Senior Full Stack Developer",
-    period: "2025 - Present",
-    status: "active",
-    contract: true,
-    summary: "Creating travel experiences through innovative digital products.",
-    highlights: [],
-    link: "https://github.com/PinTraveler",
-  },
-  {
-    company: "Dama Health",
-    role: "Senior Full Stack Developer \u00b7 Tech Lead",
-    period: "2024 - Present",
-    status: "active",
-    contract: true,
-    summary: "London-based women\u2019s healthtech startup serving the US market. Tech lead and main engineer. I took over Dama Assist, an AI clinical decision-support copilot for clinicians treating menopause, hormone therapy and contraception, in March 2026, and run its security and compliance.",
-    highlights: [
-      "Took Dama through its SOC 2 Type 1 on Vanta as Policy Owner for the security programme",
-      "Took over Dama Assist in March 2026 and have run it since: organisations, plan tiers, security hardening, CI and releases \u2014 Gemini on Vertex AI, Convex, Next.js",
-      "Answers are grounded in 40+ society guidelines, expert guides and partner clinical libraries, with citations and live PubMed search",
-      "Built the clinical tools around the chat: MHT bioequivalence and serum-absorption checker, category-based MHT switcher, Rx Checker",
-      "Run an LLM-as-judge eval harness with a pass/fail safety gate on every model, prompt or library change",
-      "HIPAA-aware design: PHI guardrails, tenant isolation checks, vendor security audit and a tested restore runbook",
-    ],
-    link: "https://github.com/damahealth",
-    deepDive: {
-      intro:
-        "Contract roles usually mean feature work. At Dama I run the whole engineering function \u2014 Dama Assist itself, and the security and compliance machinery a US healthcare product needs behind it.",
-      sections: [
-        {
-          title: "Dama Assist",
-          items: [
-            "Subscription AI co-pilot for US clinicians, positioned as non-device clinical decision support: clinical reasoning and education, never diagnosis or patient-specific advice",
-            "Chat on Gemini (Vertex AI) with tool use over medication, supplement and guideline data, a Natural Cycles library for fertility-awareness questions, and PubMed literature search when a question asks for evidence",
-            "Clinical tools: an MHT bioequivalence and absorption tool that compares estradiol exposure across formulations, a category-based MHT switcher, and a brand and dose Rx Checker",
-            "Base and Pro tiers metered by messages (Stripe), Pro trials, NPI clinician verification against the CMS registry, and in-app announcements",
-          ],
-        },
-        {
-          title: "Quality & safety",
-          items: [
-            "Eval harness that runs fixed clinician question sets on every change, scored on accuracy, completeness, clinical usefulness and a pass/fail safety gate, three runs per question to absorb variance",
-            "Evals compare Dama Assist against general-purpose models on contraindication traps, dosing, scope limits and jailbreak attempts",
-            "PHI guardrails: upload consent, \u201cdo not upload PHI\u201d copy throughout, and no patient-identifying data sent to third-party services",
-          ],
-        },
-        {
-          title: "Compliance & security",
-          items: [
-            "SOC 2 Type 1 completed on Vanta, with me as Policy Owner for the security programme",
-            "Wrote and own the data management, risk management, incident response, BC/DR and secure development policies",
-            "Vendor security audit across 13 vendors, and a company risk register with AI-specific risks like clinical hallucination and prompt injection",
-            "Quarterly data-restore runbook: first Convex restore test passed with 100% row-count fidelity, in ~30 minutes against a 4-hour RTO",
-            "GDPR/CCPA planning for a UK company processing data in the US: cookie consent, privacy policy and Terms of Service",
-          ],
-        },
-      ],
-    },
-  },
-  {
-    company: "Where You At",
-    role: "Head of Engineering",
-    period: "Mar 2022 - 2024",
-    status: "past" as const,
-    summary: "Led engineering for a nightlife safety startup using indoor positioning with Bluetooth beacons.",
-    highlights: [
-      "Scaled team from 2 to 8 members (iOS, Android, Web), acting as Scrum Master and Product Owner",
-      "Architected core NestJS API, grew user base to 65,000 with 3,000 MAU across 17 UK venues",
-      "Built GCP infrastructure with Docker, Cloud Build CI/CD, PostgreSQL with PostGIS",
-      "Migrated Next.js 12 to 14 with App Router, significantly improving performance",
-      "Won Geospatial Innovation Award from Ordnance Survey",
-    ],
-  },
-  {
-    company: "SailGP",
-    role: "Senior Full-Stack Developer",
-    period: "Dec 2021 - Oct 2022",
-    status: "past" as const,
-    summary: "Part of the technical team for the global sailing championship, preparing infrastructure for each event.",
-    highlights: [
-      "Mastered Docker containerisation, improving deployment efficiency by 40%",
-      "Created hybrid AWS/Oracle Cloud solution with 30% cost reduction and 99.99% uptime",
-      "Led and technically managed external teams on specific projects",
-      "Improved sprint management, increasing productivity by 15% and reducing overruns by 50%",
-    ],
-  },
-  {
-    company: "HALO Screening",
-    role: "Front-End Developer",
-    period: "May 2020 - Nov 2021",
-    status: "past" as const,
-    summary: "COVID-19 testing provider building mobile apps and web consoles for PCR test management.",
-    highlights: [
-      "Created online webstore in one week, featured on government website, 1,000+ kits sold in 24 hours",
-      "Contributed to £250,000+ in test kit sales through the platform",
-      "Increased API response speed by 45% through Django backend optimisation",
-      "Maintained 99.9% uptime on AWS infrastructure (EC2, S3)",
-    ],
-  },
-  {
-    company: "Omnis Interactive",
-    role: "Front-End Developer",
-    period: "Jun 2018 - Apr 2020",
-    status: "past" as const,
-    summary: "AI chatbot startup serving businesses on Messenger to engage new markets.",
-    highlights: [
-      "Built Express.js API, upgraded from ES6 to TypeScript for scalability",
-      "Created native mobile app for conversation monitoring (Angular 5, TypeScript)",
-      "Built internal dashboard for API usage and error monitoring (React, Redux, Firebase)",
-    ],
-  },
-];
 
 const certifications = [
   {
@@ -316,20 +186,12 @@ const services = [
     description: "Check your AI features for prompt injection, data leaks and weak access checks",
   },
   {
-    title: "Idea to Shipped Product",
-    description: "Take your concept from zero to production — web, mobile, or both",
+    title: "Build web and AI products",
+    description: "New products and features in TypeScript, React and Next.js, from the first commit to production.",
   },
   {
-    title: "Infrastructure & DevOps",
-    description: "Cloud architecture, Kubernetes, CI/CD pipelines, and cost optimisation",
-  },
-  {
-    title: "Technical Leadership",
-    description: "Code review, architecture decisions, team setup, and mentoring",
-  },
-  {
-    title: "Rescue & Takeover",
-    description: "Inherit existing codebases, stabilise, and improve — I\u2019ve done it before",
+    title: "Fix or take over an existing one",
+    description: "I pick up a codebase someone else wrote, steady it and keep it shipping. That is how I came to run Dama Assist.",
   },
 ];
 
@@ -465,7 +327,7 @@ function SkillsAccordion({
       content: (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            My mini-datacenter running production services for family—Nextcloud, Jellyfin, and more
+            My mini-datacentre. It runs services for my family, like Nextcloud and Jellyfin.
           </p>
           <motion.div
             initial="hidden"
@@ -554,7 +416,7 @@ function DeepDiveDialog({ company, deepDive }: { company: string; deepDive: Deep
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="pr-8">{company} — beyond the bullet points</DialogTitle>
+          <DialogTitle className="pr-8">{company}: beyond the bullet points</DialogTitle>
           <DialogDescription>{deepDive.intro}</DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
@@ -608,7 +470,7 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
                 <Badge variant={exp.status === "active" ? "default" : "secondary"}>
                   {exp.status === "active" ? "Current" : "Past"}
                 </Badge>
-                {"contract" in exp && exp.contract && (
+                {exp.contract && (
                   <Badge variant="outline">Contract</Badge>
                 )}
               </CardTitle>
@@ -664,10 +526,22 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
             )}
           </motion.div>
         </CardContent>
-        {(exp.deepDive || (exp.link && !isExpanded)) && (
+        {(exp.deepDive || exp.live || (exp.link && !isExpanded)) && (
           <CardFooter className="flex-wrap gap-2">
             {exp.deepDive && (
               <DeepDiveDialog company={exp.company} deepDive={exp.deepDive} />
+            )}
+            {exp.live && (
+              <a
+                href={exp.live}
+                target="_blank"
+                rel="noopener"
+                onClick={(e) => e.stopPropagation()}
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+              >
+                <ExternalLink className="size-4" />
+                {new URL(exp.live).hostname}
+              </a>
             )}
             {exp.link && !isExpanded && (
               <a
@@ -890,14 +764,14 @@ export default function Page() {
               >
                 <ScrambleText text="James Dimonaco" delay={400} />
               </motion.h1>
-              <p className="text-lg text-muted-foreground">
+              {/* Two lines tall on phones, so the page doesn't jump as the text types */}
+              <p className="min-h-14 text-lg text-muted-foreground sm:min-h-0">
                 <RotatingTypewriter
                   texts={[
-                    "Product Engineer",
+                    "Contract developer for web and AI products",
                     "SOC 2 & AI Security",
-                    "AI-Augmented Developer",
-                    "DevOps Engineer · Caltech",
-                    "Homelab Sysadmin",
+                    "Security reviews for AI features",
+                    "Part-time and remote",
                   ]}
                 />
               </p>
@@ -908,9 +782,9 @@ export default function Page() {
               transition={{ duration: 0.5, delay: 0.8 }}
               className="max-w-lg text-muted-foreground"
             >
-              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. Currently trekking through {CURRENT_LOCATION}, building side projects like{" "}
+              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
               <a href="https://myetal.app" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">MyEtAl</a>
-              {" "}to solve real problems I find along the way.
+              {" "}along the way.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -925,8 +799,12 @@ export default function Page() {
                 className={cn(buttonVariants({ variant: "default", size: "sm" }))}
               >
                 <Sparkles className="size-4" />
-                Available for Hire
+                Work with me
               </motion.button>
+              <Link href="/cv" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+                <FileText className="size-4" />
+                CV
+              </Link>
               <div className="flex items-center gap-2">
                 <a
                   href="https://github.com/jamesdimonaco"
@@ -1006,7 +884,7 @@ export default function Page() {
               <div>
                 <p className="text-sm font-medium">Building</p>
                 <p className="text-sm text-muted-foreground">
-                  Tools for researchers — MyEtAl, Research Homepage, taxon-sync
+                  Tools for researchers: MyEtAl, Research Homepage, taxon-sync
                 </p>
               </div>
             </button>
@@ -1085,8 +963,9 @@ export default function Page() {
 
             {/* Experience Tab */}
             <TabsContent value="experience" className="space-y-4 pt-2">
+              <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
               <p className="text-sm text-muted-foreground">
-                8 years across startups and enterprises—click to expand
+                8 years, mostly in startups. Click a card to expand it.
               </p>
               <motion.div
                 ref={experienceRef}
@@ -1108,6 +987,7 @@ export default function Page() {
 
             {/* Projects Tab */}
             <TabsContent value="projects" className="space-y-4 pt-2">
+              <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
               <p className="text-sm text-muted-foreground">
                 Side projects and things I&apos;ve built
               </p>
@@ -1130,8 +1010,9 @@ export default function Page() {
 
             {/* Skills Tab */}
             <TabsContent value="skills" className="space-y-4 pt-2">
+              <h2 className="text-2xl font-semibold tracking-tight">Skills</h2>
               <p className="text-sm text-muted-foreground">
-                Tech-agnostic and always learning—click to explore
+                Click a card to see more.
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 {featuredTechs.map((tech) => (
@@ -1244,10 +1125,11 @@ export default function Page() {
         <AnimatedSection id="work-together" className="space-y-8 scroll-mt-16">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">
-              Let&apos;s Work Together
+              Work with me
             </h2>
-            <p className="text-muted-foreground">
-              Contract builds, security and compliance work, and everything in between
+            <p className="max-w-prose text-muted-foreground">
+              Contract builds, security and compliance work, and everything in between.
+              I contract through my UK company, J M Dimonaco LTD.
             </p>
           </div>
 
@@ -1316,32 +1198,25 @@ export default function Page() {
             <Card>
               <CardContent className="max-w-prose space-y-4">
                 <p className="text-muted-foreground">
-                  I started coding young and never stopped. With 8 years of hands-on experience,
-                  I&apos;ve led teams of up to 8 people (6 devs, QA, and designer) and shipped products
-                  from zero to production. Communicating with stakeholders and non-technical partners
-                  has been a regular part of my experience.
+                  I started coding young and never stopped. I&apos;ve spent 8 years building products,
+                  mostly in startups, and led a team of 8 (6 devs, QA and a designer). I&apos;m used
+                  to working with founders and non-technical partners.
                 </p>
                 <p className="text-muted-foreground">
-                  I work as a <span className="text-foreground font-medium">product engineer</span>, not just a developer.
-                  My role is to architect, review, and ship—using AI agents as my engineering team.
-                  I manage workflows with <span className="text-foreground font-medium">Claude Code</span> and{" "}
+                  I do a lot of the work with AI coding agents. I plan it, review what they write and
+                  decide what ships. I use <span className="text-foreground font-medium">Claude Code</span> and{" "}
                   <span className="text-foreground font-medium">Cursor</span>, review code with{" "}
-                  <span className="text-foreground font-medium">CodeRabbit</span>, track analytics with{" "}
-                  <span className="text-foreground font-medium">PostHog</span>, and manage delivery with{" "}
+                  <span className="text-foreground font-medium">CodeRabbit</span>, track usage with{" "}
+                  <span className="text-foreground font-medium">PostHog</span> and run delivery in{" "}
                   <span className="text-foreground font-medium">Linear</span>.
-                  This makes me a force multiplier—one person delivering what traditionally takes a team.
                 </p>
                 <p className="text-muted-foreground">
                   I also handle the security work most product teams put off. At Dama Health I ran the{" "}
                   <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
                   <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
                   13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
-                  your team, alongside the build work.
-                </p>
-                <p className="text-muted-foreground">
-                  I&apos;m tech-agnostic and adapt to whatever your stack needs. I also have strong{" "}
-                  <span className="text-foreground font-medium">SEO</span> experience with Google Search Console
-                  across multiple live apps. Currently trekking through {CURRENT_LOCATION}.
+                  your team, alongside the build work. On AI features I look for prompt injection, data
+                  leaks and missing access checks.
                 </p>
               </CardContent>
             </Card>
@@ -1349,7 +1224,7 @@ export default function Page() {
 
           {/* Services */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">What I Can Help With</h3>
+            <h3 className="text-lg font-medium">What I offer</h3>
             <motion.div
               initial="hidden"
               whileInView="visible"
@@ -1378,9 +1253,9 @@ export default function Page() {
           >
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Work With Me</CardTitle>
+                <CardTitle className="text-lg">Get in touch</CardTitle>
                 <CardDescription>
-                  Tell me what you&apos;re building — I&apos;ll reply within a day.
+                  Tell me what you&apos;re building or what needs fixing. I&apos;ll reply within a day.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1399,8 +1274,8 @@ export default function Page() {
             <Card className="border-primary/50 bg-primary/5">
               <CardContent className="pt-6 space-y-5">
                 <p className="max-w-prose text-muted-foreground text-center sm:text-left">
-                  I&apos;m open to a variety of opportunities—from simple websites to complex SaaS platforms,
-                  including side projects, contract roles, and long-term partnerships.
+                  I take part-time remote contracts with UK, EU and US clients. This shows how
+                  much time I have over the next six months.
                 </p>
 
                 {/* Availability calendar */}

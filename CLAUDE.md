@@ -5,6 +5,7 @@ james.dimonaco.co.uk — James's portfolio. Single-page Next.js site (shadcn, fr
 ## Facts
 - Hosting: Vercel project `portfolio`, deploys on push to `main`. pnpm. No database, no PostHog.
 - Project data lives in `lib/projects.ts` (shared by the page and `/api/commits`). Each project has a `repo` (owner/name) field; `isPrivate: true` → no Code link, "Private repo" label instead.
+- Experience data lives in `lib/experience.ts` (shared by the page and `/cv`). The CV page also pulls three projects from `lib/projects.ts`.
 - `/api/commits` fetches each repo's latest commit (1h revalidate); `GITHUB_TOKEN` must exist in Vercel env for the private repos. The grid sorts most-recent-commit first; repos without data keep hand order at the bottom.
 
 ## Decisions (don't re-litigate)

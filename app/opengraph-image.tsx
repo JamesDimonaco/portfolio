@@ -98,7 +98,7 @@ export default async function Image() {
           <span style={{ color: "#52525b" }}>•</span>
           <span>Currently in {CURRENT_LOCATION}</span>
           <span style={{ color: "#52525b" }}>•</span>
-          <span style={{ color: "#22c55e" }}>Available for hire</span>
+          <span style={{ color: "#22c55e" }}>Part-time remote contracts</span>
         </div>
       </div>
     ),

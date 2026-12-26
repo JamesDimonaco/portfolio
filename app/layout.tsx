@@ -16,13 +16,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  // UPDATE THIS to your actual domain when deployed
   metadataBase: new URL("https://james.dimonaco.co.uk"),
   title: "James Dimonaco | Contract engineer for AI and health-tech",
   description: "UK contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security. TypeScript, Next.js, React Native and infrastructure.",
+  alternates: { canonical: "/" },
   keywords: [
     "James Dimonaco",
-    "Full Stack Developer",
+    "Contract Developer",
+    "AI Security Review",
     "React Developer",
     "Next.js Developer",
     "TypeScript Developer",
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
     "DevOps",
     "Kubernetes",
     "Freelance Developer",
-    "Contract Developer",
     "UK Developer",
     "SOC 2",
     "Vanta",
