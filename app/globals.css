@@ -8,10 +8,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  /* Global token change: every text-sm utility (card copy, buttons, inputs,
-     tabs) renders 15px/1.6 instead of 14px/1.43. The site font is monospace,
-     which reads small at 14px. */
+  /* Card copy, buttons and inputs render at 15px instead of 14px. */
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.6;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -76,7 +73,7 @@
   --chart-3: oklch(0.67 0.16 58);
   --chart-4: oklch(0.56 0.15 49);
   --chart-5: oklch(0.47 0.12 46);
-  --radius: 0;
+  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.67 0.16 58);
@@ -88,24 +85,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.85 0.17 95);
-  --primary-foreground: oklch(0.25 0.05 95);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #10231b;
+  --foreground: #eff4ec;
+  --card: #183026;
+  --card-foreground: #eff4ec;
+  --popover: #183026;
+  --popover-foreground: #eff4ec;
+  --primary: #f6cf26;
+  --primary-foreground: #10231b;
+  --secondary: #254537;
+  --secondary-foreground: #eff4ec;
+  --muted: #1f3b2f;
+  --muted-foreground: #b3c4b8;
+  --accent: #2b5041;
+  --accent-foreground: #eff4ec;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(239 244 236 / 14%);
+  --input: rgb(239 244 236 / 24%);
+  --ring: #f6cf26;
   --chart-1: oklch(0.85 0.17 95);
   --chart-2: oklch(0.78 0.15 90);
   --chart-3: oklch(0.70 0.13 85);
@@ -132,5 +129,61 @@
     body:has(#cv) {
       background: white;
     }
+  }
+}
+
+@layer components {
+  .name-dock {
+    font-size: 1.125rem;
+  }
+
+  .hero-space {
+    padding-top: 7rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* The name starts page-wide and shrinks into the header as you scroll.
+       Browsers without scroll timelines just get the small one.
+       The scroll distance matches how far the name's bottom edge moves, so
+       the text below never catches up with it. */
+    @supports (animation-timeline: scroll()) {
+      :root {
+        --name-size: calc(min(100vw - 2rem, 72rem) * 0.126);
+        --name-travel: calc(3rem + var(--name-size));
+      }
+
+      .name-dock,
+      .nav-backdrop {
+        animation: name-dock linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--name-travel);
+      }
+
+      .nav-backdrop {
+        animation-name: nav-backdrop;
+      }
+
+      .hero-space {
+        padding-top: calc(7.5rem + var(--name-size));
+      }
+    }
+  }
+}
+
+@keyframes name-dock {
+  from {
+    font-size: var(--name-size);
+    transform: translateY(4rem);
+  }
+}
+
+@keyframes nav-backdrop {
+  from,
+  80% {
+    opacity: 0;
   }
 }

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, useId } from "react";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, Sparkles, ChevronDown, Briefcase, Code, Wrench, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock, FileText } from "lucide-react";
+import { motion } from "framer-motion";
+import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, ChevronDown, Briefcase, Code, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock, FileText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -27,11 +26,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { GitHubStats } from "@/components/github-stats";
-import { ScrambleText } from "@/components/scramble-text";
-import { RotatingTypewriter } from "@/components/rotating-typewriter";
+import { ProjectDemos } from "@/components/project-demos";
 import { CyclingMoreBadge } from "@/components/cycling-more-badge";
 import { TimezoneCompare } from "@/components/timezone-compare";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { InquiryForm } from "@/components/inquiry-form";
 import { projects, type Project } from "@/lib/projects";
 import { experience, type DeepDive, type Experience } from "@/lib/experience";
@@ -45,11 +42,6 @@ const CURRENT_LOCATION = "New Zealand";
 const CURRENT_BASE = "New Zealand";
 
 // Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
@@ -64,26 +56,6 @@ const staggerItem = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 },
 };
-
-// Animated section wrapper
-function AnimatedSection({ children, className, delay = 0, id }: { children: React.ReactNode; className?: string; delay?: number; id?: string }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <motion.section
-      ref={ref}
-      id={id}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      variants={fadeInUp}
-      transition={{ duration: 0.5, delay }}
-      className={className}
-    >
-      {children}
-    </motion.section>
-  );
-}
 
 const ACTIVE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -450,115 +422,110 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
   const highlightsId = useId();
 
   return (
-    <motion.div
-      variants={staggerItem}
-      transition={{ duration: 0.4 }}
+    <Card
+      size="sm"
+      className={cn(
+        hasHighlights && "cursor-pointer",
+        isExpanded && "ring-primary/50"
+      )}
+      onClick={hasHighlights ? onToggle : undefined}
     >
-      <Card
-        size="sm"
-        className={cn(
-          hasHighlights && "cursor-pointer",
-          isExpanded && "ring-primary/50"
-        )}
-        onClick={hasHighlights ? onToggle : undefined}
-      >
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1 min-w-0">
-              <CardTitle className="flex items-center gap-2 flex-wrap">
-                {exp.company}
-                <Badge variant={exp.status === "active" ? "default" : "secondary"}>
-                  {exp.status === "active" ? "Current" : "Past"}
-                </Badge>
-                {exp.contract && (
-                  <Badge variant="outline">Contract</Badge>
-                )}
-              </CardTitle>
-              <CardDescription>
-                {exp.role} &middot; {exp.period}
-              </CardDescription>
-            </div>
-            {hasHighlights && (
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                aria-controls={highlightsId}
-                aria-label={isExpanded ? `Hide ${exp.company} highlights` : `Show ${exp.company} highlights`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggle();
-                }}
-                className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-              >
-                <motion.span
-                  animate={{ rotate: isExpanded ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-flex"
-                >
-                  <ChevronDown className="size-5 text-muted-foreground" />
-                </motion.span>
-              </button>
-            )}
+      <CardHeader>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <CardTitle className="flex items-center gap-2 flex-wrap">
+              {exp.company}
+              <Badge variant={exp.status === "active" ? "default" : "secondary"}>
+                {exp.status === "active" ? "Current" : "Past"}
+              </Badge>
+              {exp.contract && (
+                <Badge variant="outline">Contract</Badge>
+              )}
+            </CardTitle>
+            <CardDescription>
+              {exp.role} &middot; {exp.period}
+            </CardDescription>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="max-w-prose text-sm text-muted-foreground">{exp.summary}</p>
-          <motion.div
-            id={highlightsId}
-            initial={false}
-            animate={{
-              height: isExpanded && hasHighlights ? "auto" : 0,
-              opacity: isExpanded && hasHighlights ? 1 : 0,
-            }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-            inert={!(isExpanded && hasHighlights)}
-          >
-            {hasHighlights && (
-              <ul className="max-w-prose space-y-2 text-sm text-muted-foreground border-t border-border pt-3">
-                {exp.highlights.map((highlight, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{highlight}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </motion.div>
-        </CardContent>
-        {(exp.deepDive || exp.live || (exp.link && !isExpanded)) && (
-          <CardFooter className="flex-wrap gap-2">
-            {exp.deepDive && (
-              <DeepDiveDialog company={exp.company} deepDive={exp.deepDive} />
-            )}
-            {exp.live && (
-              <a
-                href={exp.live}
-                target="_blank"
-                rel="noopener"
-                onClick={(e) => e.stopPropagation()}
-                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          {hasHighlights && (
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              aria-controls={highlightsId}
+              aria-label={isExpanded ? `Hide ${exp.company} highlights` : `Show ${exp.company} highlights`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle();
+              }}
+              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+            >
+              <motion.span
+                animate={{ rotate: isExpanded ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+                className="inline-flex"
               >
-                <ExternalLink className="size-4" />
-                {new URL(exp.live).hostname}
-              </a>
-            )}
-            {exp.link && !isExpanded && (
-              <a
-                href={exp.link}
-                target="_blank"
-                rel="noopener"
-                onClick={(e) => e.stopPropagation()}
-                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-              >
-                <Github className="size-4" />
-                View Organization
-              </a>
-            )}
-          </CardFooter>
-        )}
-      </Card>
-    </motion.div>
+                <ChevronDown className="size-5 text-muted-foreground" />
+              </motion.span>
+            </button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="max-w-prose text-sm text-muted-foreground">{exp.summary}</p>
+        <motion.div
+          id={highlightsId}
+          initial={false}
+          animate={{
+            height: isExpanded && hasHighlights ? "auto" : 0,
+            opacity: isExpanded && hasHighlights ? 1 : 0,
+          }}
+          transition={{ duration: 0.3 }}
+          className="overflow-hidden"
+          inert={!(isExpanded && hasHighlights)}
+        >
+          {hasHighlights && (
+            <ul className="max-w-prose space-y-2 text-sm text-muted-foreground border-t border-border pt-3">
+              {exp.highlights.map((highlight, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </motion.div>
+      </CardContent>
+      {(exp.deepDive || exp.live || (exp.link && !isExpanded)) && (
+        <CardFooter className="flex-wrap gap-2">
+          {exp.deepDive && (
+            <DeepDiveDialog company={exp.company} deepDive={exp.deepDive} />
+          )}
+          {exp.live && (
+            <a
+              href={exp.live}
+              target="_blank"
+              rel="noopener"
+              onClick={(e) => e.stopPropagation()}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            >
+              <ExternalLink className="size-4" />
+              {new URL(exp.live).hostname}
+            </a>
+          )}
+          {exp.link && !isExpanded && (
+            <a
+              href={exp.link}
+              target="_blank"
+              rel="noopener"
+              onClick={(e) => e.stopPropagation()}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            >
+              <Github className="size-4" />
+              View Organization
+            </a>
+          )}
+        </CardFooter>
+      )}
+    </Card>
   );
 }
 
@@ -669,7 +636,6 @@ function ProjectCard({ project, commit }: { project: Project; commit?: LatestCom
 
 export default function Page() {
   const [expandedExp, setExpandedExp] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("experience");
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
   const [commits, setCommits] = useState<Record<string, LatestCommit> | null>(null);
 
@@ -702,153 +668,112 @@ export default function Page() {
   const researchProjects = sortedProjects.filter((p) => p.research);
   const otherProjects = sortedProjects.filter((p) => !p.research && !p.archived);
   const archivedProjects = projects.filter((p) => p.archived);
-  const experienceRef = useRef(null);
-  const experienceInView = useInView(experienceRef, { once: true, margin: "-100px" });
-  const statsRef = useRef(null);
-  const statsInView = useInView(statsRef, { once: true, margin: "-50px" });
-  const heroRef = useRef<HTMLElement>(null);
-  const heroInView = useInView(heroRef, { margin: "0px" });
-
-  const scrollToContact = () => {
-    document.getElementById("work-together")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const switchTabAndScroll = (tab: string) => {
-    setActiveTab(tab);
-    scrollToSection("portfolio");
-  };
-
   const toggleExp = (company: string) => {
     setExpandedExp(expandedExp === company ? null : company);
   };
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
-        {/* Hero Section */}
-        <motion.section
-          ref={heroRef}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative flex flex-col items-center gap-6 text-center md:flex-row md:text-left"
-        >
-          <div className="order-last md:order-none md:absolute md:top-0 md:right-0">
-            <TimezoneCompare variant="hero" />
-          </div>
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="size-32 shrink-0 overflow-hidden rounded-full ring-2 ring-primary"
-          >
+      {/* The name fills the page at the top, then docks here as you scroll (see .name-dock) */}
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div className="nav-backdrop absolute inset-0 border-b border-border bg-background" />
+        <div className="relative mx-4 h-14 max-w-6xl sm:mx-6 xl:mx-auto">
+          <h1 className="name-dock absolute left-0 top-[1.1875rem] whitespace-nowrap font-extrabold leading-none tracking-tight">
+            James Dimonaco
+          </h1>
+          <nav aria-label="Sections" className="flex h-full items-center justify-end sm:gap-1">
+            {[
+              { label: "Projects", id: "built" },
+              { label: "Experience", id: "experience", phoneHidden: true },
+              { label: "Research", id: "research", phoneHidden: true },
+              { label: "Skills", id: "skills", phoneHidden: true },
+              { label: "Testimonials", id: "testimonials", phoneHidden: true },
+              { label: "Contact", id: "work-together" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={cn(
+                  "rounded-md px-1.5 py-2 text-sm outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2.5",
+                  item.phoneHidden && "max-md:hidden",
+                )}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <div className="mx-4 max-w-6xl pb-16 sm:mx-6 xl:mx-auto">
+        <section className="hero-space">
+          <div className="grid items-end gap-8 md:grid-cols-[1fr_auto] md:gap-16">
+            <div className="space-y-6">
+              <p className="max-w-2xl text-lg md:text-xl">
+                Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
+                <a href="https://pagealert.io" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">PageAlert</a>
+                {" "}along the way.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <a href="#work-together" className={cn(buttonVariants({ variant: "default", size: "sm" }))}>
+                  Work with me
+                </a>
+                <Link href="/cv" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+                  <FileText className="size-4" />
+                  CV
+                </Link>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://github.com/jamesdimonaco"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="GitHub"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Github className="size-4" />
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/james-dimonaco-436901160"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="LinkedIn"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Linkedin className="size-4" />
+                  </a>
+                  <a
+                    href="mailto:James@dimonaco.co.uk"
+                    aria-label="Email"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Mail className="size-4" />
+                  </a>
+                  <a
+                    href="https://wa.me/447402440605"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="WhatsApp"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <MessageCircle className="size-4" />
+                  </a>
+                </div>
+              </div>
+              <TimezoneCompare variant="hero" />
+            </div>
             <Image
               src="/profile.jpg"
-              alt="James Dimonaco"
-              width={128}
-              height={128}
-              className="size-full object-cover"
+              alt="James Dimonaco in a white hat"
+              width={320}
+              height={320}
+              className="order-first size-36 rounded-2xl object-cover md:order-none md:size-72"
               priority
             />
-          </motion.div>
-          <div className="space-y-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight cursor-default">
-                <ScrambleText text="James Dimonaco" delay={400} />
-              </h1>
-              {/* Two lines tall on phones, so the page doesn't jump as the text types */}
-              <p className="min-h-14 text-lg text-muted-foreground sm:min-h-0">
-                <RotatingTypewriter
-                  texts={[
-                    "Contract developer for web and AI products",
-                    "SOC 2 & AI Security",
-                    "Security reviews for AI features",
-                    "Part-time and remote",
-                  ]}
-                />
-              </p>
-            </div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              className="max-w-lg text-muted-foreground"
-            >
-              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
-              <a href="https://pagealert.io" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">PageAlert</a>
-              {" "}along the way.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1 }}
-              className="flex flex-wrap items-center justify-center gap-2 md:justify-start"
-            >
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scrollToContact}
-                className={cn(buttonVariants({ variant: "default", size: "sm" }))}
-              >
-                <Sparkles className="size-4" />
-                Work with me
-              </motion.button>
-              <Link href="/cv" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
-                <FileText className="size-4" />
-                CV
-              </Link>
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://github.com/jamesdimonaco"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="GitHub"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Github className="size-4" />
-                </a>
-                <a
-                  href="https://linkedin.com/in/james-dimonaco-436901160"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="LinkedIn"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Linkedin className="size-4" />
-                </a>
-                <a
-                  href="mailto:James@dimonaco.co.uk"
-                  aria-label="Email"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Mail className="size-4" />
-                </a>
-                <a
-                  href="https://wa.me/447402440605"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="WhatsApp"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <MessageCircle className="size-4" />
-                </a>
-              </div>
-            </motion.div>
           </div>
-        </motion.section>
+        </section>
 
-        {/* Right Now Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.1 }}
-          className="mt-10 space-y-3"
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mt-14 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-green-500" />
@@ -856,8 +781,8 @@ export default function Page() {
             Right now
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
-            <button
-              onClick={() => switchTabAndScroll("experience")}
+            <a
+              href="#experience"
               className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
@@ -869,9 +794,9 @@ export default function Page() {
                   Dama Health — AI clinician copilot, SOC 2 Type 1 on Vanta, HIPAA &amp; GDPR
                 </p>
               </div>
-            </button>
-            <button
-              onClick={() => switchTabAndScroll("projects")}
+            </a>
+            <a
+              href="#projects"
               className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
@@ -883,7 +808,7 @@ export default function Page() {
                   PageAlert and LexiKey, plus two research tools, MyEtAl and TaxonSync
                 </p>
               </div>
-            </button>
+            </a>
             <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <MapPin className="size-4 text-primary" />
@@ -894,157 +819,55 @@ export default function Page() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
+      </div>
 
-        {/* Sticky Navigation */}
-        <motion.nav
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: heroInView ? 0 : 1, y: heroInView ? -10 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md pointer-events-auto"
-          style={{ pointerEvents: heroInView ? "none" : "auto" }}
-        >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <div className="flex h-12 items-center justify-center gap-2 sm:justify-between">
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="hidden text-sm font-semibold sm:inline">JD</span>
-                <div className="hidden sm:block">
-                  <TimezoneCompare />
-                </div>
-              </div>
-              <div className="flex min-w-0 items-center overflow-x-auto sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[360px]:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
-                {[
-                  { label: "Experience", action: () => switchTabAndScroll("experience") },
-                  { label: "Projects", action: () => switchTabAndScroll("projects") },
-                  { label: "Skills", action: () => switchTabAndScroll("skills") },
-                  { label: "Research", action: () => scrollToSection("research") },
-                  { label: "Testimonials", action: () => scrollToSection("testimonials"), phoneHidden: true },
-                  { label: "Contact", action: () => scrollToSection("work-together") },
-                ].map((item) => (
-                  <button
-                    key={item.label}
-                    onClick={item.action}
-                    className={cn(
-                      "whitespace-nowrap rounded-md px-1 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground hover:bg-muted sm:px-2.5 sm:text-sm",
-                      item.phoneHidden && "max-sm:hidden",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.nav>
+      <section id="built" className="scroll-mt-14">
+        <h2 className="mx-4 max-w-6xl pb-10 text-3xl font-extrabold tracking-tight sm:mx-6 md:text-5xl xl:mx-auto">
+          Things I&apos;ve built
+        </h2>
+        <ProjectDemos />
+      </section>
 
-        <Separator className="my-12" />
-
-        {/* Portfolio Tabs Section */}
-        <AnimatedSection id="portfolio" className="space-y-6 scroll-mt-16">
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as string)}>
-            <TabsList className="w-full">
-              <TabsTrigger value="experience" className="flex-1 gap-1.5">
-                <Briefcase className="size-3.5" />
-                Experience
-              </TabsTrigger>
-              <TabsTrigger value="projects" className="flex-1 gap-1.5">
-                <Code className="size-3.5" />
-                Projects
-              </TabsTrigger>
-              <TabsTrigger value="skills" className="flex-1 gap-1.5">
-                <Wrench className="size-3.5" />
-                Skills
-              </TabsTrigger>
-            </TabsList>
-
-            {/* Experience Tab */}
-            <TabsContent value="experience" className="space-y-4 pt-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
-              <p className="text-sm text-muted-foreground">
-                8 years, mostly in startups. Click a card to expand it.
-              </p>
+      <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+        <section id="projects" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
+          <p className="text-sm text-muted-foreground">
+            Side projects and things I&apos;ve built
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {otherProjects.map((project) => (
               <motion.div
-                ref={experienceRef}
-                initial="hidden"
-                animate={experienceInView ? "visible" : "hidden"}
-                variants={staggerContainer}
-                className="grid gap-4"
+                key={project.title}
+                className="min-w-0"
+                layout
               >
-                {experience.map((exp) => (
-                  <ExperienceCard
-                    key={exp.company}
-                    exp={exp}
-                    isExpanded={expandedExp === exp.company}
-                    onToggle={() => toggleExp(exp.company)}
-                  />
-                ))}
+                <ProjectCard project={project} commit={commits?.[project.repo]} />
               </motion.div>
-            </TabsContent>
-
-            {/* Projects Tab */}
-            <TabsContent value="projects" className="space-y-4 pt-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
-              <p className="text-sm text-muted-foreground">
-                Side projects and things I&apos;ve built
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {otherProjects.map((project, index) => (
-                  <motion.div
-                    key={project.title}
-                    className="min-w-0"
-                    layout
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                  >
-                    <ProjectCard project={project} commit={commits?.[project.repo]} />
-                  </motion.div>
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Older projects, no longer running:{" "}
-                {archivedProjects.map((project, index) => (
-                  <span key={project.title}>
-                    {index > 0 && ", "}
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener"
-                      className="underline underline-offset-4 transition-colors hover:text-foreground"
-                    >
-                      {project.title}
-                    </a>
-                  </span>
-                ))}
-              </p>
-            </TabsContent>
-
-            {/* Skills Tab */}
-            <TabsContent value="skills" className="space-y-4 pt-2">
-              <h2 className="text-2xl font-semibold tracking-tight">Skills</h2>
-              <p className="text-sm text-muted-foreground">
-                Click a card to see more.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {featuredTechs.map((tech) => (
-                  <Badge key={tech} variant="secondary">{tech}</Badge>
-                ))}
-                <CyclingMoreBadge
-                  items={techStack}
-                  featured={featuredTechs}
-                  onClick={() => setExpandedSkill("techstack")}
-                />
-              </div>
-              <SkillsAccordion expanded={expandedSkill} setExpanded={setExpandedSkill} />
-            </TabsContent>
-          </Tabs>
-        </AnimatedSection>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Older projects, no longer running:{" "}
+            {archivedProjects.map((project, index) => (
+              <span key={project.title}>
+                {index > 0 && ", "}
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  {project.title}
+                </a>
+              </span>
+            ))}
+          </p>
+        </section>
 
         <Separator className="my-12" />
 
         {/* Research Section */}
-        <AnimatedSection id="research" className="space-y-6 scroll-mt-16">
+        <section id="research" className="space-y-6 scroll-mt-20">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
               <FlaskConical className="size-5" />
@@ -1058,28 +881,65 @@ export default function Page() {
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {researchProjects.map((project, index) => (
+            {researchProjects.map((project) => (
               <motion.div
                 key={project.title}
                 className="min-w-0"
                 layout
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
               >
                 <ProjectCard project={project} commit={commits?.[project.repo]} />
               </motion.div>
             ))}
           </div>
-        </AnimatedSection>
+        </section>
+
+        <Separator className="my-12" />
+
+        <section id="experience" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
+          <p className="text-sm text-muted-foreground">
+            8 years, mostly in startups. Click a card to expand it.
+          </p>
+          <div
+            className="grid gap-4"
+          >
+            {experience.map((exp) => (
+              <ExperienceCard
+                key={exp.company}
+                exp={exp}
+                isExpanded={expandedExp === exp.company}
+                onToggle={() => toggleExp(exp.company)}
+              />
+            ))}
+          </div>
+        </section>
+
+        <Separator className="my-12" />
+
+        <section id="skills" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Skills</h2>
+          <p className="text-sm text-muted-foreground">
+            Click a card to see more.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {featuredTechs.map((tech) => (
+              <Badge key={tech} variant="secondary">{tech}</Badge>
+            ))}
+            <CyclingMoreBadge
+              items={techStack}
+              featured={featuredTechs}
+              onClick={() => setExpandedSkill("techstack")}
+            />
+          </div>
+          <SkillsAccordion expanded={expandedSkill} setExpanded={setExpandedSkill} />
+        </section>
 
         <Separator className="my-12" />
 
         {/* Testimonials Section */}
         {testimonials.length > 0 && (
           <>
-            <AnimatedSection id="testimonials" className="space-y-6 scroll-mt-16">
+            <section id="testimonials" className="space-y-6 scroll-mt-20">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
                   <Quote className="size-5" />
@@ -1090,13 +950,9 @@ export default function Page() {
                 </p>
               </div>
               <div className="grid gap-4">
-                {testimonials.map((t, index) => (
-                  <motion.div
+                {testimonials.map((t) => (
+                  <div
                     key={t.name}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
                   >
                     <Card>
                       <CardContent className="space-y-4">
@@ -1124,17 +980,17 @@ export default function Page() {
                         </div>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </AnimatedSection>
+            </section>
 
             <Separator className="my-12" />
           </>
         )}
 
         {/* Work Together Section */}
-        <AnimatedSection id="work-together" className="space-y-8 scroll-mt-16">
+        <section id="work-together" className="space-y-8 scroll-mt-20">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">
               Work with me
@@ -1146,14 +1002,10 @@ export default function Page() {
           </div>
 
           {/* Status Cards */}
-          <motion.div
-            ref={statsRef}
-            initial="hidden"
-            animate={statsInView ? "visible" : "hidden"}
-            variants={staggerContainer}
+          <div
             className="grid gap-4 sm:grid-cols-3"
           >
-            <motion.div variants={staggerItem}>
+            <div>
               <Card size="sm">
                 <CardContent>
                   <div className="flex items-center gap-3">
@@ -1167,8 +1019,8 @@ export default function Page() {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-            <motion.div variants={staggerItem}>
+            </div>
+            <div>
               <Card size="sm">
                 <CardContent>
                   <div className="flex items-center gap-3">
@@ -1182,8 +1034,8 @@ export default function Page() {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-            <motion.div variants={staggerItem}>
+            </div>
+            <div>
               <Card size="sm">
                 <CardContent>
                   <div className="flex items-center gap-3">
@@ -1197,15 +1049,11 @@ export default function Page() {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           {/* About */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          <div
           >
             <Card>
               <CardContent className="max-w-prose space-y-4">
@@ -1232,36 +1080,28 @@ export default function Page() {
                 </p>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
           {/* Services */}
           <div className="space-y-4">
             <h3 className="text-lg font-medium">What I offer</h3>
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
+            <div
               className="grid gap-3 sm:grid-cols-2"
             >
               {services.map((service) => (
-                <motion.div key={service.title} variants={staggerItem} className="flex gap-3">
+                <div key={service.title} className="flex gap-3">
                   <div className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
                   <div>
                     <p className="text-sm font-medium">{service.title}</p>
                     <p className="text-sm text-muted-foreground">{service.description}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           </div>
 
           {/* Inquiry Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          <div
           >
             <Card>
               <CardHeader>
@@ -1274,14 +1114,10 @@ export default function Page() {
                 <InquiryForm />
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
           {/* Availability */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          <div
           >
             <Card className="border-primary/50 bg-primary/5">
               <CardContent className="pt-6 space-y-5">
@@ -1294,9 +1130,7 @@ export default function Page() {
                 <AvailabilityCalendar />
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
-                  <motion.a
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                  <a
                     href="https://wa.me/447402440605"
                     target="_blank"
                     rel="noopener"
@@ -1304,12 +1138,12 @@ export default function Page() {
                   >
                     <MessageCircle className="size-4" />
                     WhatsApp
-                  </motion.a>
+                  </a>
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        </AnimatedSection>
+          </div>
+        </section>
       </div>
     </main>
   );
