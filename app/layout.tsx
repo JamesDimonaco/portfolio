@@ -1,28 +1,23 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-sans'});
+// Made for readers who find letters hard to tell apart
+const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-sans" });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Rebuild daily so the availability months stay right without a deploy
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  // UPDATE THIS to your actual domain when deployed
   metadataBase: new URL("https://james.dimonaco.co.uk"),
   title: "James Dimonaco | Contract engineer for AI and health-tech",
   description: "UK contract engineer with 8 years of experience. I build AI and health-tech products that pass security review: SOC 2 on Vanta, HIPAA-aware design, and AI security. TypeScript, Next.js, React Native and infrastructure.",
+  alternates: { canonical: "/" },
   keywords: [
     "James Dimonaco",
-    "Full Stack Developer",
+    "Contract Developer",
+    "AI Security Review",
     "React Developer",
     "Next.js Developer",
     "TypeScript Developer",
@@ -30,7 +25,6 @@ export const metadata: Metadata = {
     "DevOps",
     "Kubernetes",
     "Freelance Developer",
-    "Contract Developer",
     "UK Developer",
     "SOC 2",
     "Vanta",
@@ -58,16 +52,32 @@ export const metadata: Metadata = {
   },
 };
 
+// Tells search engines which James Dimonaco this is
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "James Dimonaco",
+  url: "https://james.dimonaco.co.uk",
+  image: "https://james.dimonaco.co.uk/profile.jpg",
+  jobTitle: "Contract engineer",
+  sameAs: [
+    "https://github.com/JamesDimonaco",
+    "https://linkedin.com/in/james-dimonaco-436901160",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jetbrainsMono.variable} dark`}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" data-scroll-behavior="smooth" className={`${atkinson.variable} dark`}>
+      <body className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+        />
         {children}
         <Analytics />
       </body>

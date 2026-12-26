@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useMemo, useId } from "react";
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, Sparkles, ChevronDown, Briefcase, Code, Wrench, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock } from "lucide-react";
+import { motion } from "framer-motion";
+import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, ChevronDown, Briefcase, Code, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, FileText } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Card,
   CardHeader,
@@ -26,13 +26,12 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { GitHubStats } from "@/components/github-stats";
-import { ScrambleText } from "@/components/scramble-text";
-import { RotatingTypewriter } from "@/components/rotating-typewriter";
+import { ProjectDemos } from "@/components/project-demos";
 import { CyclingMoreBadge } from "@/components/cycling-more-badge";
 import { TimezoneCompare } from "@/components/timezone-compare";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { InquiryForm } from "@/components/inquiry-form";
 import { projects, type Project } from "@/lib/projects";
+import { experience, type DeepDive, type Experience } from "@/lib/experience";
 import type { LatestCommit } from "@/app/api/commits/route";
 
 // ============================================
@@ -43,11 +42,6 @@ const CURRENT_LOCATION = "New Zealand";
 const CURRENT_BASE = "New Zealand";
 
 // Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
@@ -62,26 +56,6 @@ const staggerItem = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 },
 };
-
-// Animated section wrapper
-function AnimatedSection({ children, className, delay = 0, id }: { children: React.ReactNode; className?: string; delay?: number; id?: string }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <motion.section
-      ref={ref}
-      id={id}
-      initial="hidden"
-      animate={isInView ? "visible" : "hidden"}
-      variants={fadeInUp}
-      transition={{ duration: 0.5, delay }}
-      className={className}
-    >
-      {children}
-    </motion.section>
-  );
-}
 
 const ACTIVE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -102,138 +76,6 @@ function relativeDate(iso: string): string {
   if (diffMonths < 12) return `${diffMonths}mo ago`;
   return `${Math.floor(diffMonths / 12)}y ago`;
 }
-
-type DeepDive = {
-  intro: string;
-  sections: { title: string; items: string[] }[];
-};
-
-type Experience = {
-  company: string;
-  role: string;
-  period: string;
-  status: "active" | "past";
-  contract?: boolean;
-  summary: string;
-  highlights: string[];
-  link?: string;
-  deepDive?: DeepDive;
-};
-
-const experience: Experience[] = [
-  {
-    company: "PinTraveler",
-    role: "Senior Full Stack Developer",
-    period: "2025 - Present",
-    status: "active",
-    contract: true,
-    summary: "Creating travel experiences through innovative digital products.",
-    highlights: [],
-    link: "https://github.com/PinTraveler",
-  },
-  {
-    company: "Dama Health",
-    role: "Senior Full Stack Developer \u00b7 Tech Lead",
-    period: "2024 - Present",
-    status: "active",
-    contract: true,
-    summary: "London-based women\u2019s healthtech startup serving the US market. Tech lead and main engineer. I took over Dama Assist, an AI clinical decision-support copilot for clinicians treating menopause, hormone therapy and contraception, in March 2026, and run its security and compliance.",
-    highlights: [
-      "Took Dama through its SOC 2 Type 1 on Vanta as Policy Owner for the security programme",
-      "Took over Dama Assist in March 2026 and have run it since: organisations, plan tiers, security hardening, CI and releases \u2014 Gemini on Vertex AI, Convex, Next.js",
-      "Answers are grounded in 40+ society guidelines, expert guides and partner clinical libraries, with citations and live PubMed search",
-      "Built the clinical tools around the chat: MHT bioequivalence and serum-absorption checker, category-based MHT switcher, Rx Checker",
-      "Run an LLM-as-judge eval harness with a pass/fail safety gate on every model, prompt or library change",
-      "HIPAA-aware design: PHI guardrails, tenant isolation checks, vendor security audit and a tested restore runbook",
-    ],
-    link: "https://github.com/damahealth",
-    deepDive: {
-      intro:
-        "Contract roles usually mean feature work. At Dama I run the whole engineering function \u2014 Dama Assist itself, and the security and compliance machinery a US healthcare product needs behind it.",
-      sections: [
-        {
-          title: "Dama Assist",
-          items: [
-            "Subscription AI co-pilot for US clinicians, positioned as non-device clinical decision support: clinical reasoning and education, never diagnosis or patient-specific advice",
-            "Chat on Gemini (Vertex AI) with tool use over medication, supplement and guideline data, a Natural Cycles library for fertility-awareness questions, and PubMed literature search when a question asks for evidence",
-            "Clinical tools: an MHT bioequivalence and absorption tool that compares estradiol exposure across formulations, a category-based MHT switcher, and a brand and dose Rx Checker",
-            "Base and Pro tiers metered by messages (Stripe), Pro trials, NPI clinician verification against the CMS registry, and in-app announcements",
-          ],
-        },
-        {
-          title: "Quality & safety",
-          items: [
-            "Eval harness that runs fixed clinician question sets on every change, scored on accuracy, completeness, clinical usefulness and a pass/fail safety gate, three runs per question to absorb variance",
-            "Evals compare Dama Assist against general-purpose models on contraindication traps, dosing, scope limits and jailbreak attempts",
-            "PHI guardrails: upload consent, \u201cdo not upload PHI\u201d copy throughout, and no patient-identifying data sent to third-party services",
-          ],
-        },
-        {
-          title: "Compliance & security",
-          items: [
-            "SOC 2 Type 1 completed on Vanta, with me as Policy Owner for the security programme",
-            "Wrote and own the data management, risk management, incident response, BC/DR and secure development policies",
-            "Vendor security audit across 13 vendors, and a company risk register with AI-specific risks like clinical hallucination and prompt injection",
-            "Quarterly data-restore runbook: first Convex restore test passed with 100% row-count fidelity, in ~30 minutes against a 4-hour RTO",
-            "GDPR/CCPA planning for a UK company processing data in the US: cookie consent, privacy policy and Terms of Service",
-          ],
-        },
-      ],
-    },
-  },
-  {
-    company: "Where You At",
-    role: "Head of Engineering",
-    period: "Mar 2022 - 2024",
-    status: "past" as const,
-    summary: "Led engineering for a nightlife safety startup using indoor positioning with Bluetooth beacons.",
-    highlights: [
-      "Scaled team from 2 to 8 members (iOS, Android, Web), acting as Scrum Master and Product Owner",
-      "Architected core NestJS API, grew user base to 65,000 with 3,000 MAU across 17 UK venues",
-      "Built GCP infrastructure with Docker, Cloud Build CI/CD, PostgreSQL with PostGIS",
-      "Migrated Next.js 12 to 14 with App Router, significantly improving performance",
-      "Won Geospatial Innovation Award from Ordnance Survey",
-    ],
-  },
-  {
-    company: "SailGP",
-    role: "Senior Full-Stack Developer",
-    period: "Dec 2021 - Oct 2022",
-    status: "past" as const,
-    summary: "Part of the technical team for the global sailing championship, preparing infrastructure for each event.",
-    highlights: [
-      "Mastered Docker containerisation, improving deployment efficiency by 40%",
-      "Created hybrid AWS/Oracle Cloud solution with 30% cost reduction and 99.99% uptime",
-      "Led and technically managed external teams on specific projects",
-      "Improved sprint management, increasing productivity by 15% and reducing overruns by 50%",
-    ],
-  },
-  {
-    company: "HALO Screening",
-    role: "Front-End Developer",
-    period: "May 2020 - Nov 2021",
-    status: "past" as const,
-    summary: "COVID-19 testing provider building mobile apps and web consoles for PCR test management.",
-    highlights: [
-      "Created online webstore in one week, featured on government website, 1,000+ kits sold in 24 hours",
-      "Contributed to £250,000+ in test kit sales through the platform",
-      "Increased API response speed by 45% through Django backend optimisation",
-      "Maintained 99.9% uptime on AWS infrastructure (EC2, S3)",
-    ],
-  },
-  {
-    company: "Omnis Interactive",
-    role: "Front-End Developer",
-    period: "Jun 2018 - Apr 2020",
-    status: "past" as const,
-    summary: "AI chatbot startup serving businesses on Messenger to engage new markets.",
-    highlights: [
-      "Built Express.js API, upgraded from ES6 to TypeScript for scalability",
-      "Created native mobile app for conversation monitoring (Angular 5, TypeScript)",
-      "Built internal dashboard for API usage and error monitoring (React, Redux, Firebase)",
-    ],
-  },
-];
 
 const certifications = [
   {
@@ -296,6 +138,7 @@ const techStack = [
   "Kubernetes",
   "Nginx",
   "Claude Code",
+  "T3 Code",
   "CodeRabbit",
   "PostHog",
   "Google Search Console",
@@ -316,20 +159,12 @@ const services = [
     description: "Check your AI features for prompt injection, data leaks and weak access checks",
   },
   {
-    title: "Idea to Shipped Product",
-    description: "Take your concept from zero to production — web, mobile, or both",
+    title: "Build web and AI products",
+    description: "New products and features in TypeScript, React and Next.js, from the first commit to production.",
   },
   {
-    title: "Infrastructure & DevOps",
-    description: "Cloud architecture, Kubernetes, CI/CD pipelines, and cost optimisation",
-  },
-  {
-    title: "Technical Leadership",
-    description: "Code review, architecture decisions, team setup, and mentoring",
-  },
-  {
-    title: "Rescue & Takeover",
-    description: "Inherit existing codebases, stabilise, and improve — I\u2019ve done it before",
+    title: "Fix or take over an existing one",
+    description: "I pick up a codebase someone else wrote, steady it and keep it shipping. That is how I came to run Dama Assist.",
   },
 ];
 
@@ -382,7 +217,9 @@ function SkillsAccordion({
   expanded: string | null;
   setExpanded: (section: string | null) => void;
 }) {
+  const [githubOpened, setGithubOpened] = useState(false);
   const toggle = (section: string) => {
+    if (section === "github") setGithubOpened(true);
     setExpanded(expanded === section ? null : section);
   };
 
@@ -435,7 +272,8 @@ function SkillsAccordion({
       title: "GitHub Activity",
       icon: Github,
       description: "Live stats from my profile",
-      content: <GitHubStats compact />,
+      // Fetches on mount, so wait until it is first opened
+      content: githubOpened && <GitHubStats compact />,
     },
     {
       id: "techstack",
@@ -465,7 +303,7 @@ function SkillsAccordion({
       content: (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            My mini-datacenter running production services for family—Nextcloud, Jellyfin, and more
+            My mini-datacentre. It runs services for my family, like Nextcloud and Jellyfin.
           </p>
           <motion.div
             initial="hidden"
@@ -554,7 +392,7 @@ function DeepDiveDialog({ company, deepDive }: { company: string; deepDive: Deep
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="pr-8">{company} — beyond the bullet points</DialogTitle>
+          <DialogTitle className="pr-8">{company}: beyond the bullet points</DialogTitle>
           <DialogDescription>{deepDive.intro}</DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
@@ -588,106 +426,115 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
   const highlightsId = useId();
 
   return (
-    <motion.div
-      variants={staggerItem}
-      transition={{ duration: 0.4 }}
+    <Card
+      size="sm"
+      className={cn(
+        hasHighlights && "cursor-pointer",
+        isExpanded && "ring-primary/50"
+      )}
+      onClick={hasHighlights ? onToggle : undefined}
     >
-      <Card
-        size="sm"
-        className={cn(
-          hasHighlights && "cursor-pointer",
-          isExpanded && "ring-primary/50"
-        )}
-        onClick={hasHighlights ? onToggle : undefined}
-      >
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1 min-w-0">
-              <CardTitle className="flex items-center gap-2 flex-wrap">
-                {exp.company}
-                <Badge variant={exp.status === "active" ? "default" : "secondary"}>
-                  {exp.status === "active" ? "Current" : "Past"}
-                </Badge>
-                {"contract" in exp && exp.contract && (
-                  <Badge variant="outline">Contract</Badge>
-                )}
-              </CardTitle>
-              <CardDescription>
-                {exp.role} &middot; {exp.period}
-              </CardDescription>
-            </div>
-            {hasHighlights && (
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                aria-controls={highlightsId}
-                aria-label={isExpanded ? `Hide ${exp.company} highlights` : `Show ${exp.company} highlights`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggle();
-                }}
-                className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-              >
-                <motion.span
-                  animate={{ rotate: isExpanded ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-flex"
-                >
-                  <ChevronDown className="size-5 text-muted-foreground" />
-                </motion.span>
-              </button>
-            )}
+      <CardHeader>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <CardTitle className="flex items-center gap-2 flex-wrap">
+              {exp.company}
+              <Badge variant={exp.status === "active" ? "default" : "secondary"}>
+                {exp.status === "active" ? "Current" : "Past"}
+              </Badge>
+              {exp.contract && (
+                <Badge variant="outline">Contract</Badge>
+              )}
+            </CardTitle>
+            <CardDescription>
+              {exp.role} &middot; {exp.period}
+            </CardDescription>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <p className="max-w-prose text-sm text-muted-foreground">{exp.summary}</p>
-          <motion.div
-            id={highlightsId}
-            initial={false}
-            animate={{
-              height: isExpanded && hasHighlights ? "auto" : 0,
-              opacity: isExpanded && hasHighlights ? 1 : 0,
-            }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-            inert={!(isExpanded && hasHighlights)}
-          >
-            {hasHighlights && (
-              <ul className="max-w-prose space-y-2 text-sm text-muted-foreground border-t border-border pt-3">
-                {exp.highlights.map((highlight, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{highlight}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </motion.div>
-        </CardContent>
-        {(exp.deepDive || (exp.link && !isExpanded)) && (
-          <CardFooter className="flex-wrap gap-2">
-            {exp.deepDive && (
-              <DeepDiveDialog company={exp.company} deepDive={exp.deepDive} />
-            )}
-            {exp.link && !isExpanded && (
-              <a
-                href={exp.link}
-                target="_blank"
-                rel="noopener"
-                onClick={(e) => e.stopPropagation()}
-                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+          {hasHighlights && (
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              aria-controls={highlightsId}
+              aria-label={isExpanded ? `Hide ${exp.company} highlights` : `Show ${exp.company} highlights`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle();
+              }}
+              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+            >
+              <motion.span
+                animate={{ rotate: isExpanded ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+                className="inline-flex"
               >
-                <Github className="size-4" />
-                View Organization
-              </a>
-            )}
-          </CardFooter>
-        )}
-      </Card>
-    </motion.div>
+                <ChevronDown className="size-5 text-muted-foreground" />
+              </motion.span>
+            </button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className={cn("space-y-3", exp.status === "past" && !isExpanded && "max-sm:hidden")}>
+        <p className="max-w-prose text-sm text-muted-foreground">{exp.summary}</p>
+        <motion.div
+          id={highlightsId}
+          initial={false}
+          animate={{
+            height: isExpanded && hasHighlights ? "auto" : 0,
+            opacity: isExpanded && hasHighlights ? 1 : 0,
+          }}
+          transition={{ duration: 0.3 }}
+          className="overflow-hidden"
+          inert={!(isExpanded && hasHighlights)}
+        >
+          {hasHighlights && (
+            <ul className="max-w-prose space-y-2 text-sm text-muted-foreground border-t border-border pt-3">
+              {exp.highlights.map((highlight, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </motion.div>
+      </CardContent>
+      {(exp.deepDive || exp.live || (exp.link && !isExpanded)) && (
+        <CardFooter className="flex-wrap gap-2">
+          {exp.deepDive && (
+            <DeepDiveDialog company={exp.company} deepDive={exp.deepDive} />
+          )}
+          {exp.live && (
+            <a
+              href={exp.live}
+              target="_blank"
+              rel="noopener"
+              onClick={(e) => e.stopPropagation()}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            >
+              <ExternalLink className="size-4" />
+              {new URL(exp.live).hostname}
+            </a>
+          )}
+          {exp.link && !isExpanded && (
+            <a
+              href={exp.link}
+              target="_blank"
+              rel="noopener"
+              onClick={(e) => e.stopPropagation()}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            >
+              <Github className="size-4" />
+              View Organization
+            </a>
+          )}
+        </CardFooter>
+      )}
+    </Card>
   );
 }
 
+// The page is rebuilt daily, so around the turn of the month the server and
+// browser can disagree for a few hours. Hence suppressHydrationWarning below.
 function AvailabilityCalendar() {
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, i) => {
@@ -702,8 +549,9 @@ function AvailabilityCalendar() {
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {months.map(({ label, status }) => (
           <div key={label} className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">{label}</span>
+            <span suppressHydrationWarning className="text-xs text-muted-foreground">{label}</span>
             <div
+              suppressHydrationWarning
               className={cn(
                 "h-2 w-full rounded-full",
                 status === "good" && "bg-green-500",
@@ -724,16 +572,31 @@ function AvailabilityCalendar() {
 }
 
 function ProjectCard({ project, commit }: { project: Project; commit?: LatestCommit }) {
+  const iconLink = cn(buttonVariants({ variant: "ghost", size: "icon" }));
+
   return (
     <Card size="sm" className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 flex-wrap">
-          {project.title}
-          {isActive(commit) && <Badge>Actively building</Badge>}
-        </CardTitle>
-        <CardDescription>{project.description}</CardDescription>
+        <div className="flex items-center gap-1">
+          <CardTitle className="mr-auto flex flex-wrap items-center gap-2">
+            {project.title}
+            {isActive(commit) && <Badge>Active</Badge>}
+            {project.isPrivate && <Badge variant="outline">Private repo</Badge>}
+          </CardTitle>
+          {project.github && (
+            <a href={project.github} target="_blank" rel="noopener" aria-label={`${project.title} code`} className={iconLink}>
+              <Github className="size-4" />
+            </a>
+          )}
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noopener" aria-label={`Open ${project.title}`} className={iconLink}>
+              <ExternalLink className="size-4" />
+            </a>
+          )}
+        </div>
+        <CardDescription className="max-sm:line-clamp-3">{project.description}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="mt-auto space-y-3 max-sm:hidden">
         <div className="flex flex-wrap gap-1.5">
           {project.tech.map((tech) => (
             <Badge key={tech} variant="secondary">
@@ -760,42 +623,12 @@ function ProjectCard({ project, commit }: { project: Project; commit?: LatestCom
           </a>
         )}
       </CardContent>
-      <CardFooter className="gap-2">
-        {project.github ? (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-          >
-            <Github className="size-4" />
-            Code
-          </a>
-        ) : (
-          <span className="flex items-center gap-1.5 px-3 text-xs text-muted-foreground">
-            <Lock className="size-3.5" />
-            Private repo
-          </span>
-        )}
-        {project.live && (
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-          >
-            <ExternalLink className="size-4" />
-            Live
-          </a>
-        )}
-      </CardFooter>
     </Card>
   );
 }
 
 export default function Page() {
   const [expandedExp, setExpandedExp] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("experience");
   const [expandedSkill, setExpandedSkill] = useState<string | null>(null);
   const [commits, setCommits] = useState<Record<string, LatestCommit> | null>(null);
 
@@ -826,155 +659,117 @@ export default function Page() {
     });
   }, [commits]);
   const researchProjects = sortedProjects.filter((p) => p.research);
-  const otherProjects = sortedProjects.filter((p) => !p.research);
-  const experienceRef = useRef(null);
-  const experienceInView = useInView(experienceRef, { once: true, margin: "-100px" });
-  const statsRef = useRef(null);
-  const statsInView = useInView(statsRef, { once: true, margin: "-50px" });
-  const heroRef = useRef<HTMLElement>(null);
-  const heroInView = useInView(heroRef, { margin: "0px" });
-
-  const scrollToContact = () => {
-    document.getElementById("work-together")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const switchTabAndScroll = (tab: string) => {
-    setActiveTab(tab);
-    scrollToSection("portfolio");
-  };
-
+  const otherProjects = sortedProjects.filter((p) => !p.research && !p.archived);
+  const archivedProjects = projects.filter((p) => p.archived);
   const toggleExp = (company: string) => {
     setExpandedExp(expandedExp === company ? null : company);
   };
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16">
-        {/* Hero Section */}
-        <motion.section
-          ref={heroRef}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative flex flex-col items-center gap-6 text-center md:flex-row md:text-left"
-        >
-          <div className="order-last md:order-none md:absolute md:top-0 md:right-0">
-            <TimezoneCompare variant="hero" />
-          </div>
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="size-32 shrink-0 overflow-hidden rounded-full ring-2 ring-primary"
-          >
+      {/* The bar and name fade in once the intro scrolls away (see .nav-reveal) */}
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div className="nav-reveal absolute inset-0 border-b border-border bg-background" />
+        <div className="relative mx-4 flex h-14 max-w-6xl items-center sm:mx-6 xl:mx-auto">
+          <span aria-hidden="true" className="nav-reveal font-extrabold tracking-tight max-sm:hidden">
+            James Dimonaco
+          </span>
+          <nav aria-label="Sections" className="ml-auto flex items-center max-sm:mx-auto max-sm:w-full max-sm:justify-between sm:gap-1">
+            {[
+              { label: "Experience", id: "experience" },
+              { label: "Projects", id: "built" },
+              { label: "Research", id: "research" },
+              { label: "Skills", id: "skills", hide: "max-[359px]:hidden" },
+              { label: "Testimonials", id: "testimonials", hide: "max-sm:hidden" },
+              { label: "Contact", id: "work-together" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={cn(
+                  "rounded-md px-1 py-2 text-sm outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2.5",
+                  item.hide,
+                )}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <div className="mx-4 max-w-6xl pb-10 sm:mx-6 md:pb-20 xl:mx-auto">
+        <section className="pt-20 md:pt-32">
+          <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 md:grid-cols-[1fr_auto] md:gap-x-16 md:gap-y-6">
             <Image
               src="/profile.jpg"
               alt="James Dimonaco"
-              width={128}
-              height={128}
-              className="size-full object-cover"
+              width={320}
+              height={320}
+              className="size-24 rounded-2xl object-cover md:col-start-2 md:row-span-2 md:row-start-1 md:size-80"
               priority
             />
-          </motion.div>
-          <div className="space-y-4">
-            <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="text-3xl font-bold tracking-tight cursor-default"
-              >
-                <ScrambleText text="James Dimonaco" delay={400} />
-              </motion.h1>
-              <p className="text-lg text-muted-foreground">
-                <RotatingTypewriter
-                  texts={[
-                    "Product Engineer",
-                    "SOC 2 & AI Security",
-                    "AI-Augmented Developer",
-                    "DevOps Engineer · Caltech",
-                    "Homelab Sysadmin",
-                  ]}
-                />
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight md:self-end md:text-7xl">
+              James Dimonaco
+            </h1>
+            <div className="space-y-5 max-md:col-span-2 md:col-start-1 md:space-y-6 md:self-start">
+              <p className="max-w-2xl text-base md:text-xl">
+                Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
+                <a href="https://pagealert.io" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">PageAlert</a>
+                {" "}along the way.
               </p>
-            </div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              className="max-w-lg text-muted-foreground"
-            >
-              Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. Currently trekking through {CURRENT_LOCATION}, building side projects like{" "}
-              <a href="https://myetal.app" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">MyEtAl</a>
-              {" "}to solve real problems I find along the way.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1 }}
-              className="flex flex-wrap items-center justify-center gap-2 md:justify-start"
-            >
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scrollToContact}
-                className={cn(buttonVariants({ variant: "default", size: "sm" }))}
-              >
-                <Sparkles className="size-4" />
-                Available for Hire
-              </motion.button>
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://github.com/jamesdimonaco"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="GitHub"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Github className="size-4" />
+              <div className="flex flex-wrap items-center gap-2">
+                <a href="#work-together" className={cn(buttonVariants({ variant: "default", size: "sm" }))}>
+                  Work with me
                 </a>
-                <a
-                  href="https://linkedin.com/in/james-dimonaco-436901160"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="LinkedIn"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Linkedin className="size-4" />
-                </a>
-                <a
-                  href="mailto:James@dimonaco.co.uk"
-                  aria-label="Email"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <Mail className="size-4" />
-                </a>
-                <a
-                  href="https://wa.me/447402440605"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="WhatsApp"
-                  className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
-                >
-                  <MessageCircle className="size-4" />
-                </a>
+                <Link href="/cv" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+                  <FileText className="size-4" />
+                  CV
+                </Link>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://github.com/jamesdimonaco"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="GitHub"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Github className="size-4" />
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/james-dimonaco-436901160"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="LinkedIn"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Linkedin className="size-4" />
+                  </a>
+                  <a
+                    href="mailto:James@dimonaco.co.uk"
+                    aria-label="Email"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <Mail className="size-4" />
+                  </a>
+                  <a
+                    href="https://wa.me/447402440605"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="WhatsApp"
+                    className={cn(buttonVariants({ variant: "outline", size: "icon" }))}
+                  >
+                    <MessageCircle className="size-4" />
+                  </a>
+                </div>
               </div>
-            </motion.div>
+              <TimezoneCompare />
+            </div>
           </div>
-        </motion.section>
+        </section>
 
-        {/* Right Now Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.1 }}
-          className="mt-10 space-y-3"
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <div className="mt-8 space-y-3 md:mt-14">
+          <div className="flex items-center gap-2 text-sm font-semibold">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-green-500" />
@@ -982,9 +777,9 @@ export default function Page() {
             Right now
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
-            <button
-              onClick={() => switchTabAndScroll("experience")}
-              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
+            <a
+              href="#experience"
+              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors max-sm:py-2.5 hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <Briefcase className="size-4 text-primary" />
@@ -995,10 +790,10 @@ export default function Page() {
                   Dama Health — AI clinician copilot, SOC 2 Type 1 on Vanta, HIPAA &amp; GDPR
                 </p>
               </div>
-            </button>
-            <button
-              onClick={() => switchTabAndScroll("projects")}
-              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
+            </a>
+            <a
+              href="#built"
+              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors max-sm:py-2.5 hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <FlaskConical className="size-4 text-primary" />
@@ -1006,11 +801,11 @@ export default function Page() {
               <div>
                 <p className="text-sm font-medium">Building</p>
                 <p className="text-sm text-muted-foreground">
-                  Tools for researchers — MyEtAl, Research Homepage, taxon-sync
+                  PageAlert and LexiKey, plus two research tools, MyEtAl and TaxonSync
                 </p>
               </div>
-            </button>
-            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
+            </a>
+            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 max-sm:hidden">
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <MapPin className="size-4 text-primary" />
               </div>
@@ -1020,138 +815,71 @@ export default function Page() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Sticky Navigation */}
-        <motion.nav
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: heroInView ? 0 : 1, y: heroInView ? -10 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-md pointer-events-auto"
-          style={{ pointerEvents: heroInView ? "none" : "auto" }}
-        >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <div className="flex h-12 items-center justify-center gap-2 sm:justify-between">
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="hidden text-sm font-semibold sm:inline">JD</span>
-                <div className="hidden sm:block">
-                  <TimezoneCompare />
-                </div>
-              </div>
-              <div className="flex min-w-0 items-center overflow-x-auto sm:gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[360px]:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
-                {[
-                  { label: "Experience", action: () => switchTabAndScroll("experience") },
-                  { label: "Projects", action: () => switchTabAndScroll("projects") },
-                  { label: "Skills", action: () => switchTabAndScroll("skills") },
-                  { label: "Research", action: () => scrollToSection("research") },
-                  { label: "Testimonials", action: () => scrollToSection("testimonials"), phoneHidden: true },
-                  { label: "Contact", action: () => scrollToSection("work-together") },
-                ].map((item) => (
-                  <button
-                    key={item.label}
-                    onClick={item.action}
-                    className={cn(
-                      "whitespace-nowrap rounded-md px-1 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground hover:bg-muted sm:px-2.5 sm:text-sm",
-                      item.phoneHidden && "max-sm:hidden",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <Separator className="my-8 md:my-12" />
+
+        <section id="experience" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
+          <p className="text-sm text-muted-foreground">
+            8 years, mostly in startups. Click a card to expand it.
+          </p>
+          <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
+            {experience.map((exp) => (
+              <ExperienceCard
+                key={exp.company}
+                exp={exp}
+                isExpanded={expandedExp === exp.company}
+                onToggle={() => toggleExp(exp.company)}
+              />
+            ))}
           </div>
-        </motion.nav>
+        </section>
+      </div>
 
-        <Separator className="my-12" />
+      <section id="built" className="scroll-mt-14">
+        <h2 className="mx-4 max-w-6xl pb-5 text-2xl font-semibold tracking-tight sm:mx-6 lg:pb-10 lg:text-5xl lg:font-extrabold xl:mx-auto">
+          Things I&apos;ve built
+        </h2>
+        <ProjectDemos />
+      </section>
 
-        {/* Portfolio Tabs Section */}
-        <AnimatedSection id="portfolio" className="space-y-6 scroll-mt-16">
-          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as string)}>
-            <TabsList className="w-full">
-              <TabsTrigger value="experience" className="flex-1 gap-1.5">
-                <Briefcase className="size-3.5" />
-                Experience
-              </TabsTrigger>
-              <TabsTrigger value="projects" className="flex-1 gap-1.5">
-                <Code className="size-3.5" />
-                Projects
-              </TabsTrigger>
-              <TabsTrigger value="skills" className="flex-1 gap-1.5">
-                <Wrench className="size-3.5" />
-                Skills
-              </TabsTrigger>
-            </TabsList>
-
-            {/* Experience Tab */}
-            <TabsContent value="experience" className="space-y-4 pt-2">
-              <p className="text-sm text-muted-foreground">
-                8 years across startups and enterprises—click to expand
-              </p>
+      <div className="mx-4 max-w-6xl py-10 sm:mx-6 md:py-20 xl:mx-auto">
+        <section id="projects" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Side projects</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            {otherProjects.map((project) => (
               <motion.div
-                ref={experienceRef}
-                initial="hidden"
-                animate={experienceInView ? "visible" : "hidden"}
-                variants={staggerContainer}
-                className="grid gap-4"
+                key={project.title}
+                className={cn("min-w-0", project.demo && "max-lg:hidden")}
+                layout
               >
-                {experience.map((exp) => (
-                  <ExperienceCard
-                    key={exp.company}
-                    exp={exp}
-                    isExpanded={expandedExp === exp.company}
-                    onToggle={() => toggleExp(exp.company)}
-                  />
-                ))}
+                <ProjectCard project={project} commit={commits?.[project.repo]} />
               </motion.div>
-            </TabsContent>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Older projects, no longer running:{" "}
+            {archivedProjects.map((project, index) => (
+              <span key={project.title}>
+                {index > 0 && ", "}
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  {project.title}
+                </a>
+              </span>
+            ))}
+          </p>
+        </section>
 
-            {/* Projects Tab */}
-            <TabsContent value="projects" className="space-y-4 pt-2">
-              <p className="text-sm text-muted-foreground">
-                Side projects and things I&apos;ve built
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {otherProjects.map((project, index) => (
-                  <motion.div
-                    key={project.title}
-                    className="min-w-0"
-                    layout
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                  >
-                    <ProjectCard project={project} commit={commits?.[project.repo]} />
-                  </motion.div>
-                ))}
-              </div>
-            </TabsContent>
-
-            {/* Skills Tab */}
-            <TabsContent value="skills" className="space-y-4 pt-2">
-              <p className="text-sm text-muted-foreground">
-                Tech-agnostic and always learning—click to explore
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {featuredTechs.map((tech) => (
-                  <Badge key={tech} variant="secondary">{tech}</Badge>
-                ))}
-                <CyclingMoreBadge
-                  items={techStack}
-                  featured={featuredTechs}
-                  onClick={() => setExpandedSkill("techstack")}
-                />
-              </div>
-              <SkillsAccordion expanded={expandedSkill} setExpanded={setExpandedSkill} />
-            </TabsContent>
-          </Tabs>
-        </AnimatedSection>
-
-        <Separator className="my-12" />
+        <Separator className="my-8 md:my-12" />
 
         {/* Research Section */}
-        <AnimatedSection id="research" className="space-y-6 scroll-mt-16">
+        <section id="research" className="space-y-4 scroll-mt-20">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
               <FlaskConical className="size-5" />
@@ -1164,29 +892,45 @@ export default function Page() {
               to give that time back.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {researchProjects.map((project, index) => (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            {researchProjects.map((project) => (
               <motion.div
                 key={project.title}
                 className="min-w-0"
                 layout
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
               >
                 <ProjectCard project={project} commit={commits?.[project.repo]} />
               </motion.div>
             ))}
           </div>
-        </AnimatedSection>
+        </section>
 
-        <Separator className="my-12" />
+        <Separator className="my-8 md:my-12" />
+
+        <section id="skills" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Skills</h2>
+          <p className="text-sm text-muted-foreground">
+            Click a card to see more.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {featuredTechs.map((tech) => (
+              <Badge key={tech} variant="secondary">{tech}</Badge>
+            ))}
+            <CyclingMoreBadge
+              items={techStack}
+              featured={featuredTechs}
+              onClick={() => setExpandedSkill("techstack")}
+            />
+          </div>
+          <SkillsAccordion expanded={expandedSkill} setExpanded={setExpandedSkill} />
+        </section>
+
+        <Separator className="my-8 md:my-12" />
 
         {/* Testimonials Section */}
         {testimonials.length > 0 && (
           <>
-            <AnimatedSection id="testimonials" className="space-y-6 scroll-mt-16">
+            <section id="testimonials" className="space-y-6 scroll-mt-20">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
                   <Quote className="size-5" />
@@ -1196,233 +940,135 @@ export default function Page() {
                   From people I&apos;ve worked with
                 </p>
               </div>
-              <div className="grid gap-4">
-                {testimonials.map((t, index) => (
-                  <motion.div
-                    key={t.name}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                  >
-                    <Card>
-                      <CardContent className="space-y-4">
-                        <p className="max-w-prose text-base italic text-muted-foreground sm:text-lg">
-                          &ldquo;{t.quote}&rdquo;
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm font-medium">{t.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {t.role} · {t.company}
-                            </p>
-                          </div>
-                          {t.linkedin && (
-                            <a
-                              href={t.linkedin}
-                              target="_blank"
-                              rel="noopener"
-                              aria-label={`${t.name} on LinkedIn`}
-                              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-                            >
-                              <Linkedin className="size-4" />
-                            </a>
-                          )}
+              <div className="swipe-row gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
+                {testimonials.map((t) => (
+                  <Card key={t.name} className="max-lg:w-[86%] max-lg:shrink-0 max-lg:snap-center">
+                    <CardContent className="flex grow flex-col justify-between gap-4">
+                      <p className="max-w-prose text-sm text-muted-foreground lg:text-base">
+                        &ldquo;{t.quote}&rdquo;
+                      </p>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium">{t.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {t.role} · {t.company}
+                          </p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
+                        {t.linkedin && (
+                          <a
+                            href={t.linkedin}
+                            target="_blank"
+                            rel="noopener"
+                            aria-label={`${t.name} on LinkedIn`}
+                            className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+                          >
+                            <Linkedin className="size-4" />
+                          </a>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </AnimatedSection>
+            </section>
 
-            <Separator className="my-12" />
+            <Separator className="my-8 md:my-12" />
           </>
         )}
 
         {/* Work Together Section */}
-        <AnimatedSection id="work-together" className="space-y-8 scroll-mt-16">
+        <section id="work-together" className="space-y-8 scroll-mt-20">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">
-              Let&apos;s Work Together
+              Work with me
             </h2>
-            <p className="text-muted-foreground">
-              Contract builds, security and compliance work, and everything in between
+            <p className="max-w-prose text-muted-foreground">
+              Contract builds, security and compliance work, and everything in between.
+              I contract through my UK company, J M Dimonaco LTD.
             </p>
           </div>
 
-          {/* Status Cards */}
-          <motion.div
-            ref={statsRef}
-            initial="hidden"
-            animate={statsInView ? "visible" : "hidden"}
-            variants={staggerContainer}
-            className="grid gap-4 sm:grid-cols-3"
-          >
-            <motion.div variants={staggerItem}>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <MapPin className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Location</p>
-                      <p className="text-sm text-muted-foreground">{CURRENT_BASE}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <Calendar className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Experience</p>
-                      <p className="text-sm text-muted-foreground">8 years</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-            <motion.div variants={staggerItem}>
-              <Card size="sm">
-                <CardContent>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                      <Users className="size-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Team Lead</p>
-                      <p className="text-sm text-muted-foreground">Up to 8 people</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </motion.div>
-
           {/* About */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Card>
-              <CardContent className="max-w-prose space-y-4">
-                <p className="text-muted-foreground">
-                  I started coding young and never stopped. With 8 years of hands-on experience,
-                  I&apos;ve led teams of up to 8 people (6 devs, QA, and designer) and shipped products
-                  from zero to production. Communicating with stakeholders and non-technical partners
-                  has been a regular part of my experience.
-                </p>
-                <p className="text-muted-foreground">
-                  I work as a <span className="text-foreground font-medium">product engineer</span>, not just a developer.
-                  My role is to architect, review, and ship—using AI agents as my engineering team.
-                  I manage workflows with <span className="text-foreground font-medium">Claude Code</span> and{" "}
-                  <span className="text-foreground font-medium">Cursor</span>, review code with{" "}
-                  <span className="text-foreground font-medium">CodeRabbit</span>, track analytics with{" "}
-                  <span className="text-foreground font-medium">PostHog</span>, and manage delivery with{" "}
-                  <span className="text-foreground font-medium">Linear</span>.
-                  This makes me a force multiplier—one person delivering what traditionally takes a team.
-                </p>
-                <p className="text-muted-foreground">
-                  I also handle the security work most product teams put off. At Dama Health I ran the{" "}
-                  <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
-                  <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
-                  13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
-                  your team, alongside the build work.
-                </p>
-                <p className="text-muted-foreground">
-                  I&apos;m tech-agnostic and adapt to whatever your stack needs. I also have strong{" "}
-                  <span className="text-foreground font-medium">SEO</span> experience with Google Search Console
-                  across multiple live apps. Currently trekking through {CURRENT_LOCATION}.
-                </p>
-              </CardContent>
-            </Card>
-          </motion.div>
+          <Card>
+            <CardContent className="max-w-prose space-y-4">
+              <p className="text-muted-foreground">
+                I started coding young and never stopped. I&apos;ve spent 8 years building products,
+                mostly in startups, and led a team of 8 (6 devs, QA and a designer). I&apos;m used
+                to working with founders and non-technical partners.
+              </p>
+              <p className="text-muted-foreground">
+                I do a lot of the work with AI coding agents. I plan it, review what they write and
+                decide what ships. I mostly use <span className="text-foreground font-medium">T3 Code</span> with{" "}
+                <span className="text-foreground font-medium">Claude Code</span>, review code with{" "}
+                <span className="text-foreground font-medium">CodeRabbit</span>, track usage with{" "}
+                <span className="text-foreground font-medium">PostHog</span> and run delivery in{" "}
+                <span className="text-foreground font-medium">Linear</span>.
+              </p>
+              <p className="text-muted-foreground">
+                I also handle the security work most product teams put off. At Dama Health I ran the{" "}
+                <span className="text-foreground font-medium">SOC 2 Type 1</span> programme on{" "}
+                <span className="text-foreground font-medium">Vanta</span>, wrote the policies, audited
+                13 vendors and built HIPAA-aware guardrails into an AI product. I can do the same for
+                your team, alongside the build work. On AI features I look for prompt injection, data
+                leaks and missing access checks.
+              </p>
+            </CardContent>
+          </Card>
 
           {/* Services */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">What I Can Help With</h3>
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="grid gap-3 sm:grid-cols-2"
-            >
+            <h3 className="text-lg font-medium">What I offer</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
               {services.map((service) => (
-                <motion.div key={service.title} variants={staggerItem} className="flex gap-3">
+                <div key={service.title} className="flex gap-3">
                   <div className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
                   <div>
                     <p className="text-sm font-medium">{service.title}</p>
                     <p className="text-sm text-muted-foreground">{service.description}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           </div>
 
           {/* Inquiry Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Work With Me</CardTitle>
-                <CardDescription>
-                  Tell me what you&apos;re building — I&apos;ll reply within a day.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <InquiryForm />
-              </CardContent>
-            </Card>
-          </motion.div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Get in touch</CardTitle>
+              <CardDescription>
+                Tell me what you&apos;re building or what needs fixing. I&apos;ll reply within a day.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <InquiryForm />
+            </CardContent>
+          </Card>
 
           {/* Availability */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Card className="border-primary/50 bg-primary/5">
-              <CardContent className="pt-6 space-y-5">
-                <p className="max-w-prose text-muted-foreground text-center sm:text-left">
-                  I&apos;m open to a variety of opportunities—from simple websites to complex SaaS platforms,
-                  including side projects, contract roles, and long-term partnerships.
-                </p>
+          <Card className="border-primary/50 bg-primary/5">
+            <CardContent className="pt-6 space-y-5">
+              <p className="max-w-prose text-muted-foreground text-center sm:text-left">
+                I take part-time remote contracts with UK, EU and US clients. This shows how
+                much time I have over the next six months.
+              </p>
 
-                {/* Availability calendar */}
-                <AvailabilityCalendar />
+              {/* Availability calendar */}
+              <AvailabilityCalendar />
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
-                  <motion.a
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    href="https://wa.me/447402440605"
-                    target="_blank"
-                    rel="noopener"
-                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
-                  >
-                    <MessageCircle className="size-4" />
-                    WhatsApp
-                  </motion.a>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </AnimatedSection>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
+                <a
+                  href="https://wa.me/447402440605"
+                  target="_blank"
+                  rel="noopener"
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
+                >
+                  <MessageCircle className="size-4" />
+                  WhatsApp
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
       </div>
     </main>
   );

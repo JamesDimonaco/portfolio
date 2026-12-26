@@ -6,6 +6,10 @@ export type Project = {
   isPrivate?: boolean;
   /** Shown in the Research section instead of the Projects grid */
   research?: boolean;
+  /** Has a scroll demo in components/project-demos.tsx, so small screens skip the card */
+  demo?: boolean;
+  /** No longer running: listed by name under the Projects grid, code link only */
+  archived?: boolean;
   description: string;
   tech: string[];
   github?: string;
@@ -50,7 +54,7 @@ export const projects: Project[] = [
     description:
       "Reconciles bacterial taxonomy across NCBI, GTDB, SILVA, Greengenes2 and eHOMD. Look up one taxon side by side, or paste a list of names, taxids or QIIME2 lineages and get a cross-database table back. Built only from the official release files, with a public JSON API and a Python client.",
     tech: ["TypeScript", "Next.js", "Python"],
-    live: "https://taxon-sync.vercel.app",
+    live: "https://www.taxonsync.org",
   },
   {
     title: "Magpie",
@@ -70,21 +74,31 @@ export const projects: Project[] = [
   },
   {
     title: "PageAlert",
-    repo: "JamesDimonaco/prowl",
+    repo: "JamesDimonaco/PageAlert",
+    demo: true,
     description:
       "AI-powered website monitoring. Paste a URL, describe what you're looking for in plain English, and get notified when it appears. Open source.",
     tech: ["TypeScript", "Next.js", "Convex", "Playwright", "Claude AI"],
-    github: "https://github.com/JamesDimonaco/prowl",
+    github: "https://github.com/JamesDimonaco/PageAlert",
     live: "https://pagealert.io",
+  },
+  {
+    title: "Can You See Apophis?",
+    repo: "JamesDimonaco/canyouseeapophis",
+    isPrivate: true,
+    description:
+      "Type in your town and see if, when and where to look for asteroid Apophis on Friday 13 April 2029. It has a live 3D tracker too.",
+    tech: ["TypeScript", "Next.js", "Three.js"],
+    live: "https://canyouseeapophis.com",
   },
   {
     title: "Trek Together",
     repo: "JamesDimonaco/trek-together",
+    archived: true,
     description:
       "Find trekking buddies in any city. Anonymous per-city group chats, trail reports and trek requests, with DMs and profiles once you sign up.",
     tech: ["TypeScript", "Next.js", "Convex", "Clerk", "Google Maps"],
     github: "https://github.com/JamesDimonaco/trek-together",
-    live: "https://trektogether.app",
   },
   {
     title: "Timezone Map",
@@ -107,19 +121,20 @@ export const projects: Project[] = [
   {
     title: "LexiKey",
     repo: "JamesDimonaco/LexiKey",
+    demo: true,
     description:
-      "A TypeScript project for enhanced keyboard interactions and text processing.",
-    tech: ["TypeScript"],
+      "Typing practice for dyslexic learners, built around spelling patterns. I'm dyslexic myself, and I'm partly building it so I can type faster.",
+    tech: ["TypeScript", "Next.js", "Convex", "Clerk"],
     github: "https://github.com/JamesDimonaco/LexiKey",
     live: "https://www.lexikey.org/",
   },
   {
     title: "Travel Kitchen",
     repo: "JamesDimonaco/travel-kitchen",
+    archived: true,
     description:
       "A travel-focused culinary app for discovering recipes on the go.",
     tech: ["TypeScript", "React"],
     github: "https://github.com/jamesdimonaco/travel-kitchen",
-    live: "https://travelkitchen.app/",
   },
 ];

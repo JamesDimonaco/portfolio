@@ -29,7 +29,7 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#0a0a0a",
+          backgroundColor: "#10231b",
           padding: "40px 80px",
         }}
       >
@@ -46,17 +46,17 @@ export default async function Image() {
             width="24"
             height="16"
             rx="2"
-            fill="#1a1a1a"
-            stroke="#eab308"
+            fill="#183026"
+            stroke="#f6cf26"
             strokeWidth="2"
           />
-          <rect x="7" y="9" width="18" height="10" rx="1" fill="#eab308" opacity="0.2" />
-          <rect x="9" y="11" width="8" height="2" rx="1" fill="#eab308" />
-          <rect x="9" y="15" width="12" height="2" rx="1" fill="#eab308" opacity="0.6" />
+          <rect x="7" y="9" width="18" height="10" rx="1" fill="#f6cf26" opacity="0.2" />
+          <rect x="9" y="11" width="8" height="2" rx="1" fill="#f6cf26" />
+          <rect x="9" y="15" width="12" height="2" rx="1" fill="#f6cf26" opacity="0.6" />
           <path
             d="M2 24 L4 22 L28 22 L30 24 L30 26 C30 27.1 29.1 28 28 28 L4 28 C2.9 28 2 27.1 2 26 Z"
-            fill="#1a1a1a"
-            stroke="#eab308"
+            fill="#183026"
+            stroke="#f6cf26"
             strokeWidth="2"
           />
         </svg>
@@ -78,7 +78,7 @@ export default async function Image() {
         <div
           style={{
             fontSize: 32,
-            color: "#eab308",
+            color: "#f6cf26",
             marginBottom: "30px",
           }}
         >
@@ -90,7 +90,7 @@ export default async function Image() {
           style={{
             display: "flex",
             gap: "40px",
-            color: "#a1a1aa",
+            color: "#b3c4b8",
             fontSize: 20,
           }}
         >
@@ -98,7 +98,7 @@ export default async function Image() {
           <span style={{ color: "#52525b" }}>•</span>
           <span>Currently in {CURRENT_LOCATION}</span>
           <span style={{ color: "#52525b" }}>•</span>
-          <span style={{ color: "#22c55e" }}>Available for hire</span>
+          <span style={{ color: "#22c55e" }}>Part-time remote contracts</span>
         </div>
       </div>
     ),
