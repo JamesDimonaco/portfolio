@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useId } from "react";
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, Calendar, Users, ChevronDown, Briefcase, Code, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, Lock, FileText } from "lucide-react";
+import { Github, Linkedin, Mail, ExternalLink, Award, Server, MapPin, ChevronDown, Briefcase, Code, MessageCircle, Quote, ArrowUpRight, FlaskConical, GitCommitHorizontal, FileText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -470,7 +470,7 @@ function ExperienceCard({ exp, isExpanded, onToggle }: {
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className={cn("space-y-3", exp.status === "past" && !isExpanded && "max-sm:hidden")}>
         <p className="max-w-prose text-sm text-muted-foreground">{exp.summary}</p>
         <motion.div
           id={highlightsId}
@@ -566,16 +566,30 @@ function AvailabilityCalendar() {
 }
 
 function ProjectCard({ project, commit }: { project: Project; commit?: LatestCommit }) {
+  const iconLink = cn(buttonVariants({ variant: "ghost", size: "icon" }));
+
   return (
     <Card size="sm" className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 flex-wrap">
-          {project.title}
-          {isActive(commit) && <Badge>Actively building</Badge>}
-        </CardTitle>
-        <CardDescription>{project.description}</CardDescription>
+        <div className="flex items-center gap-1">
+          <CardTitle className="mr-auto flex flex-wrap items-center gap-2">
+            {project.title}
+            {isActive(commit) && <Badge>Active</Badge>}
+          </CardTitle>
+          {project.github && (
+            <a href={project.github} target="_blank" rel="noopener" aria-label={`${project.title} code`} className={iconLink}>
+              <Github className="size-4" />
+            </a>
+          )}
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noopener" aria-label={`Open ${project.title}`} className={iconLink}>
+              <ExternalLink className="size-4" />
+            </a>
+          )}
+        </div>
+        <CardDescription className="max-sm:line-clamp-3">{project.description}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="mt-auto space-y-3 max-sm:hidden">
         <div className="flex flex-wrap gap-1.5">
           {project.tech.map((tech) => (
             <Badge key={tech} variant="secondary">
@@ -602,35 +616,6 @@ function ProjectCard({ project, commit }: { project: Project; commit?: LatestCom
           </a>
         )}
       </CardContent>
-      <CardFooter className="gap-2">
-        {project.github ? (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-          >
-            <Github className="size-4" />
-            Code
-          </a>
-        ) : (
-          <span className="flex items-center gap-1.5 px-3 text-xs text-muted-foreground">
-            <Lock className="size-3.5" />
-            Private repo
-          </span>
-        )}
-        {project.live && (
-          <a
-            href={project.live}
-            target="_blank"
-            rel="noopener"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-          >
-            <ExternalLink className="size-4" />
-            Live
-          </a>
-        )}
-      </CardFooter>
     </Card>
   );
 }
@@ -675,20 +660,20 @@ export default function Page() {
 
   return (
     <main className="min-h-screen bg-background">
-      {/* The name fills the page at the top, then docks here as you scroll (see .name-dock) */}
+      {/* The bar and name fade in once the intro scrolls away (see .nav-reveal) */}
       <header className="fixed inset-x-0 top-0 z-50">
-        <div className="nav-backdrop absolute inset-0 border-b border-border bg-background" />
-        <div className="relative mx-4 h-14 max-w-6xl sm:mx-6 xl:mx-auto">
-          <h1 className="name-dock absolute left-0 top-[1.1875rem] whitespace-nowrap font-extrabold leading-none tracking-tight">
+        <div className="nav-reveal absolute inset-0 border-b border-border bg-background" />
+        <div className="relative mx-4 flex h-14 max-w-6xl items-center sm:mx-6 xl:mx-auto">
+          <span aria-hidden="true" className="nav-reveal font-extrabold tracking-tight max-sm:hidden">
             James Dimonaco
-          </h1>
-          <nav aria-label="Sections" className="flex h-full items-center justify-end sm:gap-1">
+          </span>
+          <nav aria-label="Sections" className="ml-auto flex items-center max-sm:mx-auto max-sm:w-full max-sm:justify-between sm:gap-1">
             {[
-              { label: "Projects", id: "built", hide: "max-lg:hidden" },
-              { label: "Experience", id: "experience", hide: "max-[374px]:hidden" },
-              { label: "Research", id: "research", hide: "max-lg:hidden" },
-              { label: "Skills", id: "skills", hide: "max-lg:hidden" },
-              { label: "Testimonials", id: "testimonials", hide: "max-lg:hidden" },
+              { label: "Experience", id: "experience" },
+              { label: "Projects", id: "built" },
+              { label: "Research", id: "research" },
+              { label: "Skills", id: "skills", hide: "max-[359px]:hidden" },
+              { label: "Testimonials", id: "testimonials", hide: "max-sm:hidden" },
               { label: "Contact", id: "work-together" },
             ].map((item) => (
               <a
@@ -706,11 +691,22 @@ export default function Page() {
         </div>
       </header>
 
-      <div className="mx-4 max-w-6xl pb-16 sm:mx-6 xl:mx-auto">
-        <section className="hero-space">
-          <div className="grid items-end gap-8 md:grid-cols-[1fr_auto] md:gap-16">
-            <div className="space-y-6">
-              <p className="max-w-2xl text-lg md:text-xl">
+      <div className="mx-4 max-w-6xl pb-10 sm:mx-6 md:pb-20 xl:mx-auto">
+        <section className="pt-20 md:pt-32">
+          <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 md:grid-cols-[1fr_auto] md:gap-x-16 md:gap-y-6">
+            <Image
+              src="/profile.jpg"
+              alt="James Dimonaco"
+              width={320}
+              height={320}
+              className="size-24 rounded-2xl object-cover md:col-start-2 md:row-span-2 md:row-start-1 md:size-80"
+              priority
+            />
+            <h1 className="text-4xl font-extrabold leading-none tracking-tight md:self-end md:text-7xl">
+              James Dimonaco
+            </h1>
+            <div className="space-y-5 max-md:col-span-2 md:col-start-1 md:space-y-6 md:self-start">
+              <p className="max-w-2xl text-base md:text-xl">
                 Contract engineer from the UK with 8 years of experience. I build AI and health-tech products that pass security review. At Dama Health I took the company through SOC 2 Type 1 on Vanta while shipping its AI copilot. I take part-time remote contracts. I&apos;m in {CURRENT_LOCATION} at the moment, building side projects like{" "}
                 <a href="https://pagealert.io" target="_blank" rel="noopener" className="text-foreground font-medium underline underline-offset-4 hover:text-primary transition-colors">PageAlert</a>
                 {" "}along the way.
@@ -762,18 +758,10 @@ export default function Page() {
               </div>
               <TimezoneCompare />
             </div>
-            <Image
-              src="/profile.jpg"
-              alt="James Dimonaco in a white hat"
-              width={320}
-              height={320}
-              className="order-first size-36 rounded-2xl object-cover md:order-none md:size-72"
-              priority
-            />
           </div>
         </section>
 
-        <div className="mt-14 space-y-3">
+        <div className="mt-8 space-y-3 md:mt-14">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
@@ -784,7 +772,7 @@ export default function Page() {
           <div className="grid gap-2 sm:grid-cols-3">
             <a
               href="#experience"
-              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
+              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors max-sm:py-2.5 hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <Briefcase className="size-4 text-primary" />
@@ -797,8 +785,8 @@ export default function Page() {
               </div>
             </a>
             <a
-              href="#projects"
-              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors hover:border-primary/50"
+              href="#built"
+              className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 text-left transition-colors max-sm:py-2.5 hover:border-primary/50"
             >
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <FlaskConical className="size-4 text-primary" />
@@ -810,7 +798,7 @@ export default function Page() {
                 </p>
               </div>
             </a>
-            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
+            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3 max-sm:hidden">
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
                 <MapPin className="size-4 text-primary" />
               </div>
@@ -821,26 +809,42 @@ export default function Page() {
             </div>
           </div>
         </div>
+
+        <Separator className="my-8 md:my-12" />
+
+        <section id="experience" className="space-y-4 scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
+          <p className="text-sm text-muted-foreground">
+            8 years, mostly in startups. Click a card to expand it.
+          </p>
+          <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
+            {experience.map((exp) => (
+              <ExperienceCard
+                key={exp.company}
+                exp={exp}
+                isExpanded={expandedExp === exp.company}
+                onToggle={() => toggleExp(exp.company)}
+              />
+            ))}
+          </div>
+        </section>
       </div>
 
       <section id="built" className="scroll-mt-14">
-        <h2 className="mx-4 max-w-6xl pb-10 text-3xl font-extrabold tracking-tight sm:mx-6 md:text-5xl xl:mx-auto">
+        <h2 className="mx-4 max-w-6xl pb-5 text-2xl font-semibold tracking-tight sm:mx-6 lg:pb-10 lg:text-5xl lg:font-extrabold xl:mx-auto">
           Things I&apos;ve built
         </h2>
         <ProjectDemos />
       </section>
 
-      <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+      <div className="mx-4 max-w-6xl py-10 sm:mx-6 md:py-20 xl:mx-auto">
         <section id="projects" className="space-y-4 scroll-mt-20">
-          <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
-          <p className="text-sm text-muted-foreground">
-            Side projects and things I&apos;ve built
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <h2 className="text-2xl font-semibold tracking-tight">Side projects</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {otherProjects.map((project) => (
               <motion.div
                 key={project.title}
-                className="min-w-0"
+                className={cn("min-w-0", project.demo && "max-lg:hidden")}
                 layout
               >
                 <ProjectCard project={project} commit={commits?.[project.repo]} />
@@ -865,10 +869,10 @@ export default function Page() {
           </p>
         </section>
 
-        <Separator className="my-12" />
+        <Separator className="my-8 md:my-12" />
 
         {/* Research Section */}
-        <section id="research" className="space-y-6 scroll-mt-20">
+        <section id="research" className="space-y-4 scroll-mt-20">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
               <FlaskConical className="size-5" />
@@ -881,11 +885,11 @@ export default function Page() {
               to give that time back.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {researchProjects.map((project) => (
               <motion.div
                 key={project.title}
-                className="min-w-0"
+                className={cn("min-w-0", project.demo && "max-lg:hidden")}
                 layout
               >
                 <ProjectCard project={project} commit={commits?.[project.repo]} />
@@ -894,26 +898,7 @@ export default function Page() {
           </div>
         </section>
 
-        <Separator className="my-12" />
-
-        <section id="experience" className="space-y-4 scroll-mt-20">
-          <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
-          <p className="text-sm text-muted-foreground">
-            8 years, mostly in startups. Click a card to expand it.
-          </p>
-          <div className="grid gap-4">
-            {experience.map((exp) => (
-              <ExperienceCard
-                key={exp.company}
-                exp={exp}
-                isExpanded={expandedExp === exp.company}
-                onToggle={() => toggleExp(exp.company)}
-              />
-            ))}
-          </div>
-        </section>
-
-        <Separator className="my-12" />
+        <Separator className="my-8 md:my-12" />
 
         <section id="skills" className="space-y-4 scroll-mt-20">
           <h2 className="text-2xl font-semibold tracking-tight">Skills</h2>
@@ -933,7 +918,7 @@ export default function Page() {
           <SkillsAccordion expanded={expandedSkill} setExpanded={setExpandedSkill} />
         </section>
 
-        <Separator className="my-12" />
+        <Separator className="my-8 md:my-12" />
 
         {/* Testimonials Section */}
         {testimonials.length > 0 && (
@@ -948,11 +933,11 @@ export default function Page() {
                   From people I&apos;ve worked with
                 </p>
               </div>
-              <div className="grid gap-4">
+              <div className="swipe-row gap-3 lg:grid lg:grid-cols-2 lg:gap-4">
                 {testimonials.map((t) => (
-                  <Card key={t.name}>
-                    <CardContent className="space-y-4">
-                      <p className="max-w-prose text-base italic text-muted-foreground sm:text-lg">
+                  <Card key={t.name} className="max-lg:w-[86%] max-lg:shrink-0 max-lg:snap-center">
+                    <CardContent className="flex grow flex-col justify-between gap-4">
+                      <p className="max-w-prose text-sm text-muted-foreground lg:text-base">
                         &ldquo;{t.quote}&rdquo;
                       </p>
                       <div className="flex items-center justify-between">
@@ -980,7 +965,7 @@ export default function Page() {
               </div>
             </section>
 
-            <Separator className="my-12" />
+            <Separator className="my-8 md:my-12" />
           </>
         )}
 
@@ -994,49 +979,6 @@ export default function Page() {
               Contract builds, security and compliance work, and everything in between.
               I contract through my UK company, J M Dimonaco LTD.
             </p>
-          </div>
-
-          {/* Status Cards */}
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card size="sm">
-              <CardContent>
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                    <MapPin className="size-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Location</p>
-                    <p className="text-sm text-muted-foreground">{CURRENT_BASE}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card size="sm">
-              <CardContent>
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                    <Calendar className="size-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Experience</p>
-                    <p className="text-sm text-muted-foreground">8 years</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card size="sm">
-              <CardContent>
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                    <Users className="size-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Team Lead</p>
-                    <p className="text-sm text-muted-foreground">Up to 8 people</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           {/* About */}

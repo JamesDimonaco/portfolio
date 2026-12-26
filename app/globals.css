@@ -3,10 +3,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Pin the project demos only when motion is welcome and the screen can fit them.
+/* Pin the project demos only on big screens, and only when motion is welcome.
    Keep in step with PINNED in components/project-demos.tsx. */
-@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (min-height: 500px));
-@custom-variant short (@media (max-height: 620px));
+@custom-variant pinned (@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 500px));
 
 @theme inline {
   --color-background: var(--background);
@@ -137,57 +136,41 @@
 }
 
 @layer components {
-  .name-dock {
-    font-size: 1.125rem;
-  }
-
-  .hero-space {
-    padding-top: 7rem;
+  /* Cards side by side, swiped sideways. Runs to the screen edge so the next card peeks in. */
+  .swipe-row {
+    @media (width < 64rem) {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      --edge: 1rem;
+      margin-inline: calc(-1 * var(--edge));
+      padding-inline: var(--edge);
+      scroll-padding-inline: var(--edge);
+    }
+    @media (40rem <= width < 64rem) {
+      --edge: 1.5rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
+  }
 
-    /* The name starts page-wide and shrinks into the header as you scroll.
-       Browsers without scroll timelines just get the small one.
-       The scroll distance matches how far the name's bottom edge moves, so
-       the text below never catches up with it. */
-    @supports (animation-timeline: scroll()) {
-      :root {
-        --name-size: calc(min(100vw - 2rem, 72rem) * 0.126);
-        --name-travel: calc(3rem + var(--name-size));
-      }
-
-      .name-dock,
-      .nav-backdrop {
-        animation: name-dock linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 var(--name-travel);
-      }
-
-      .nav-backdrop {
-        animation-name: nav-backdrop;
-      }
-
-      .hero-space {
-        padding-top: calc(7.5rem + var(--name-size));
-      }
+  /* Browsers without scroll timelines show the bar from the start. */
+  @supports (animation-timeline: scroll()) {
+    .nav-reveal {
+      animation: nav-reveal linear both;
+      animation-timeline: scroll(root);
+      animation-range: 2rem 8rem;
     }
   }
 }
 
-@keyframes name-dock {
+@keyframes nav-reveal {
   from {
-    font-size: var(--name-size);
-    transform: translateY(4rem);
-  }
-}
-
-@keyframes nav-backdrop {
-  from,
-  80% {
     opacity: 0;
   }
 }
